@@ -253,4 +253,4 @@ __all__ = (
 )
 
 # Don't forget to also bump in pyproject.toml
-__version__ = "2.0.0.7"
+__version__ = "2.1.0.0"
