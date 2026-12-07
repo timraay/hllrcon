@@ -183,6 +183,9 @@ with root_path_ctx(HLLV_METADATA_PATH):
     HLLV_ANTI_AIR_DIR = Path("HLLVietnam/Content/_WFL/Blueprints/Weapons/AntiAircraft")
     HLLV_ARTILLERY_FACTIONS: dict[Path, set[AnyFaction]] = {
         HLLV_MORTARS_DIR / "US/BP_Mortar_US_M29.json": {HLLVFaction.US},
+        HLLV_MORTARS_DIR / "US/ANZAC_Mortar/BP_Mortar_ANZAC_L16A1.json": {
+            HLLVFaction.US,
+        },
         HLLV_MORTARS_DIR / "BP_Mortar_NVA_Type67.json": {HLLVFaction.NVA},
         HLLV_ANTI_AIR_DIR / "BP_DeployableAAGun.json": {HLLVFaction.NVA},
     }

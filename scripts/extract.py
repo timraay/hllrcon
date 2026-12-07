@@ -7,7 +7,6 @@ from scripts.extract import (
     loadouts,
     maps,
     role_progression,
-    sectors,
     vehicles,
 )
 
@@ -25,8 +24,8 @@ def main() -> None:
     vehicles.main()
     logger.info("Extracting maps...")
     maps.main()
-    logger.info("Extracting sectors...")
-    sectors.main()
+    # logger.info("Extracting sectors...")
+    # sectors.main()
     logger.info("Extracting layers...")
     layers.main()
 

@@ -206,6 +206,7 @@ class _Layer(
             else Grid.small(map_.orientation)
         )
 
+        # TODO: Generate some sectors
         layout = cls._LAYOUT_CLS(
             grid=grid,
             position_cm=(0.0, 0.0),
@@ -322,6 +323,7 @@ class _Layer(
 
 class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
     _MAP_CLS: ClassVar[type[HLLMap]] = HLLMap
+    _LAYOUT_CLS: ClassVar[type[HLLLayout]] = HLLLayout
     _DEFAULT_ALLIES_FACTION: ClassVar[HLLFaction] = HLLFaction.US
     _DEFAULT_AXIS_FACTION: ClassVar[HLLFaction] = HLLFaction.GER
     _PARSER_GAME_MODE_MAP: ClassVar[Mapping[str, HLLGameMode]] = {
@@ -2175,6 +2177,7 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
 
 class HLLVLayer(_Layer[HLLVTeam, HLLVFaction, HLLVMap, HLLVGameMode, HLLVLayout]):
     _MAP_CLS: ClassVar[type[HLLVMap]] = HLLVMap
+    _LAYOUT_CLS: ClassVar[type[HLLVLayout]] = HLLVLayout
     _DEFAULT_ALLIES_FACTION: ClassVar[HLLVFaction] = HLLVFaction.US
     _DEFAULT_AXIS_FACTION: ClassVar[HLLVFaction] = HLLVFaction.NVA
     _PARSER_GAME_MODE_MAP: ClassVar[Mapping[str, HLLVGameMode]] = {
@@ -2191,6 +2194,448 @@ class HLLVLayer(_Layer[HLLVTeam, HLLVFaction, HLLVMap, HLLVGameMode, HLLVLayout]
     }
 
     ### INJECT "hllv layers" START
+
+    @class_cached_property
+    @classmethod
+    def WDEVE_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeve_warfare_day",
+            map=HLLVMap.CAM_RANH_PORT,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_CAM_RANH_PORT_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVE_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeve_offensivenva_day",
+            map=HLLVMap.CAM_RANH_PORT,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_CAM_RANH_PORT_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVE_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeve_offensiveus_day",
+            map=HLLVMap.CAM_RANH_PORT,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_CAM_RANH_PORT_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVE_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeve_domination_day",
+            map=HLLVMap.CAM_RANH_PORT,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_CAM_RANH_PORT_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVE_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeve_conquest_day",
+            map=HLLVMap.CAM_RANH_PORT,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_CAM_RANH_PORT_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVD_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevd_warfare_day",
+            map=HLLVMap.DAK_TO_AIRFIELD,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_DAK_TO_AIRFIELD_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVD_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevd_offensivenva_day",
+            map=HLLVMap.DAK_TO_AIRFIELD,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_DAK_TO_AIRFIELD_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVD_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevd_offensiveus_day",
+            map=HLLVMap.DAK_TO_AIRFIELD,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_DAK_TO_AIRFIELD_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVD_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevd_domination_day",
+            map=HLLVMap.DAK_TO_AIRFIELD,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_DAK_TO_AIRFIELD_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVD_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevd_conquest_day",
+            map=HLLVMap.DAK_TO_AIRFIELD,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_DAK_TO_AIRFIELD_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVC_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevc_warfare_day",
+            map=HLLVMap.HUE_OUTSKIRTS,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HUE_OUTSKIRTS_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVC_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevc_offensivenva_day",
+            map=HLLVMap.HUE_OUTSKIRTS,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HUE_OUTSKIRTS_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVC_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevc_offensiveus_day",
+            map=HLLVMap.HUE_OUTSKIRTS,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HUE_OUTSKIRTS_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVC_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevc_domination_day",
+            map=HLLVMap.HUE_OUTSKIRTS,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HUE_OUTSKIRTS_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVC_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevc_conquest_day",
+            map=HLLVMap.HUE_OUTSKIRTS,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HUE_OUTSKIRTS_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVB_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevb_warfare_day",
+            map=HLLVMap.QUANG_NGAI,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_QUANG_NGAI_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVB_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevb_offensivenva_day",
+            map=HLLVMap.QUANG_NGAI,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_QUANG_NGAI_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVB_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevb_offensiveus_day",
+            map=HLLVMap.QUANG_NGAI,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_QUANG_NGAI_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVB_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevb_domination_day",
+            map=HLLVMap.QUANG_NGAI,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_QUANG_NGAI_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVB_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevb_conquest_day",
+            map=HLLVMap.QUANG_NGAI,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_QUANG_NGAI_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVF_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevf_warfare_day",
+            map=HLLVMap.THANH_HOA_BRIDGE,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_THANH_HOA_BRIDGE_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVF_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevf_offensivenva_day",
+            map=HLLVMap.THANH_HOA_BRIDGE,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_THANH_HOA_BRIDGE_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVF_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevf_offensiveus_day",
+            map=HLLVMap.THANH_HOA_BRIDGE,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_THANH_HOA_BRIDGE_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVF_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevf_domination_day",
+            map=HLLVMap.THANH_HOA_BRIDGE,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_THANH_HOA_BRIDGE_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVF_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevf_conquest_day",
+            map=HLLVMap.THANH_HOA_BRIDGE,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_THANH_HOA_BRIDGE_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVA_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeva_warfare_day",
+            map=HLLVMap.VAN_TUONG,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_VAN_TUONG_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVA_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeva_offensivenva_day",
+            map=HLLVMap.VAN_TUONG,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_VAN_TUONG_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVA_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeva_offensiveus_day",
+            map=HLLVMap.VAN_TUONG,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_VAN_TUONG_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVA_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeva_domination_day",
+            map=HLLVMap.VAN_TUONG,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_VAN_TUONG_DOMINATION,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVA_CONQUEST_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdeva_conquest_day",
+            map=HLLVMap.VAN_TUONG,
+            game_mode=HLLVGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_VAN_TUONG_CONQUEST,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVG_WARFARE_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevg_warfare_day",
+            map=HLLVMap.KHE_SANH,
+            game_mode=HLLVGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.RAIN,
+            layout=layouts.LAYOUT_KHE_SANH_WARFARE,
+            attacking_team=None,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVG_OFFENSIVENVA_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevg_offensivenva_day",
+            map=HLLVMap.KHE_SANH,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.RAIN,
+            layout=layouts.LAYOUT_KHE_SANH_OFFENSIVE_AXIS,
+            attacking_team=HLLVTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVG_OFFENSIVEUS_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevg_offensiveus_day",
+            map=HLLVMap.KHE_SANH,
+            game_mode=HLLVGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.RAIN,
+            layout=layouts.LAYOUT_KHE_SANH_OFFENSIVE_ALLIES,
+            attacking_team=HLLVTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def WDEVG_DOMINATION_DAY(cls) -> "HLLVLayer":
+        return cls(
+            id="wdevg_domination_day",
+            map=HLLVMap.KHE_SANH,
+            game_mode=HLLVGameMode.DOMINATION,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.RAIN,
+            layout=layouts.LAYOUT_KHE_SANH_DOMINATION,
+            attacking_team=None,
+        )
 
     ### INJECT "hllv layers" END
 

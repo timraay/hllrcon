@@ -5,7 +5,7 @@ from typing import NotRequired, TypedDict
 
 from pydantic import BaseModel, model_validator
 
-from hllrcon.data.game_modes import AnyGameMode, GameModeScale, HLLVGameMode
+from hllrcon.data.game_modes import AnyGameMode, HLLVGameMode
 from hllrcon.data.layers import TimeOfDay, Weather
 from hllrcon.data.teams import AnyTeam
 from scripts import HLLV_METADATA_PATH
@@ -33,6 +33,7 @@ HLLV_LAYER_DIRS: list[Path] = [
     Path("HLLVietnam/Content/_WFL/Maps/QUA_L_1965"),
     Path("HLLVietnam/Content/_WFL/Maps/THA_L_1965"),
     Path("HLLVietnam/Content/_WFL/Maps/VAN_L_1965"),
+    Path("HLLVietnam/Content/_WFL/Maps/KHE_L_1968"),
 ]
 HLLV_LAYER_CONSTRUCTOR_TEMPLATE = """\
     @class_cached_property
@@ -44,15 +45,7 @@ HLLV_LAYER_CONSTRUCTOR_TEMPLATE = """\
             game_mode=HLLVGameMode.{game_mode},
             time_of_day=TimeOfDay.{layer.time_of_day.name},
             weather=Weather.{layer.weather.name},
-            grid=Grid(
-                scale={layer.grid.scale},
-                offset=({layer.grid.offset.x}, {layer.grid.offset.y}),
-                size=(
-                    ({layer.grid.size[0].x:.0f}, {layer.grid.size[0].y:.0f}),
-                    ({layer.grid.size[1].x:.0f}, {layer.grid.size[1].y:.0f}),
-                ),
-            ),
-            sectors={sectors},
+            layout=layouts.{layout},
             attacking_team={attacking_team}
         )"""
 
@@ -113,14 +106,10 @@ class LayerData(BaseModel):
     def to_constructor(self) -> str:
         template = HLLV_LAYER_CONSTRUCTOR_TEMPLATE
 
-        if self.game_mode.id == HLLVGameMode.CONQUEST.id:
-            sectors_meth_id = (
-                f"SECTORS_{self.map.meth_name}_{self.game_mode.id}".upper()
-            )
-        elif self.game_mode.scale == GameModeScale.LARGE:
-            sectors_meth_id = f"SECTORS_{self.map.meth_name}_WARFARE"
-        else:
-            sectors_meth_id = f"SECTORS_{self.map.meth_name}_SKIRMISH"
+        layout_meth_id = f"LAYOUT_{self.map.meth_name}_{self.game_mode.id}".upper()
+        if self.game_mode.id == HLLVGameMode.OFFENSIVE.id:
+            assert self.attacking_team is not None  # noqa: S101
+            layout_meth_id += f"_{self.attacking_team.name.upper()}"
 
         attacking_team = (
             stringify_team(self.attacking_team) if self.attacking_team else None
@@ -129,7 +118,7 @@ class LayerData(BaseModel):
         return template.format(
             layer=self,
             game_mode=self.game_mode.id.upper(),
-            sectors=sectors_meth_id,
+            layout=layout_meth_id,
             attacking_team=attacking_team,
         )
 

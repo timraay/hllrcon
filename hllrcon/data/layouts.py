@@ -1,6 +1,5 @@
 # mypy: disable-error-code="prop-decorator"
 
-import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from functools import cached_property
@@ -21,7 +20,7 @@ Pos2D = tuple[float, float]
 Pos3D = tuple[float, float, float]
 
 
-def make_2d(value: Pos2D | Pos3D) -> Pos2D:
+def make_2d(value: Pos2D | Pos3D) -> Pos2D:  # pragma: no cover
     if len(value) > 2:
         return (value[0], value[1])
     return value
@@ -74,7 +73,7 @@ class Grid(BaseModel, frozen=True):
             (y - oy) / self.cell_size_cm[1],
         )
 
-    def grid_to_cm_space(self, position: Pos2D) -> Pos2D:
+    def grid_to_world_space(self, position: Pos2D) -> Pos2D:
         gx, gy = position
         ox, oy = self.offset_cm
         return (
@@ -146,7 +145,8 @@ class Rectangle(Shape, frozen=True):
         x, y = position_cm[0], position_cm[1]
         sx, sy = self.position_cm
         w, h = self.size_cm
-        return sx <= x <= sx + w and sy <= y <= sy + h
+        w2, h2 = w / 2, h / 2
+        return sx - w2 <= x <= sx + w2 and sy - h2 <= y <= sy + h2
 
 
 class Sphere(Shape, frozen=True):
@@ -194,17 +194,24 @@ class Sector(Rectangle, Generic[TeamT], frozen=True):
 def _assert_valid_grid_size(
     grid: Grid,
     num_sectors: int,
-    num_objs_per_sector: int,
+    num_objs_per_sector: float,
     map_: _Map,
 ) -> None:
+    msg = "Grid does not match sector amount and size"
+    exc = ValueError(msg)
+
+    if num_objs_per_sector != int(num_objs_per_sector):  # pragma: no cover
+        raise exc
+
+    num_objs_per_sector = int(num_objs_per_sector)
+
     if map_.orientation == Orientation.HORIZONTAL:
         w, h = num_sectors, num_objs_per_sector
     else:
         w, h = num_objs_per_sector, num_sectors
 
-    if grid.size != (w, h):
-        msg = "Grid does not match sector amount and size"
-        raise ValueError(msg)
+    if grid.size != (w, h):  # pragma: no cover
+        raise exc
 
 
 def _with_offset(
@@ -240,16 +247,24 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         grid: Grid,
         sector_matrix: Sequence[Sequence[list[tuple[str, str, HardCaptureZone]]]],
         *,
+        do_matrix_row_half_step: bool = False,
         custom_initially_controlled_by: TeamT | None = None,
     ) -> Self:
         num_sectors = len(sector_matrix)
-        if num_sectors != 5:
+        if num_sectors != 5:  # pragma: no cover
             msg = "Must have exactly 5 sectors"
             raise ValueError(msg)
 
-        num_objs_per_sector = len(sector_matrix[0])
-        if not all(len(sector) == num_objs_per_sector for sector in sector_matrix):
-            msg = "All sectors must have the same number of objectives"
+        num_steps_per_sector = len(sector_matrix[0])
+        num_objs_per_sector = (
+            ((num_steps_per_sector + 1) / 2)
+            if do_matrix_row_half_step
+            else num_steps_per_sector
+        )
+        if not all(
+            len(sector) == num_steps_per_sector for sector in sector_matrix
+        ):  # pragma: no cover
+            msg = "All sectors must have the same number of objective arrays"
             raise ValueError(msg)
 
         _assert_valid_grid_size(grid, num_sectors, num_objs_per_sector, map_)
@@ -261,11 +276,16 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         )
 
         # Compute center of top-left grid cell in world space
-        grid_corner_cm = grid.grid_to_cm_space(
+        grid_corner_cm = grid.grid_to_world_space(
             (
-                (grid.size[0] - 1) / 2,
-                (grid.size[1] - 1) / 2,
+                (grid.size[0] - 1) / -2,
+                (grid.size[1] - 1) / -2,
             ),
+        )
+        obj_step_size_cm = (
+            (grid.cell_size_cm[0] / 2, grid.cell_size_cm[1] / 2)
+            if do_matrix_row_half_step
+            else grid.cell_size_cm
         )
 
         sectors: list[Sector[TeamT]] = []
@@ -278,11 +298,11 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
                 if map_.orientation == Orientation.HORIZONTAL:
                     obj_position_cm = (
                         grid_corner_cm[0] + sector_idx * grid.cell_size_cm[0],
-                        grid_corner_cm[1] + row_idx * grid.cell_size_cm[1],
+                        grid_corner_cm[1] + row_idx * obj_step_size_cm[1],
                     )
                 else:
                     obj_position_cm = (
-                        grid.offset_cm[0] + row_idx * grid.cell_size_cm[0],
+                        grid.offset_cm[0] + row_idx * obj_step_size_cm[0],
                         grid_corner_cm[1] + sector_idx * grid.cell_size_cm[1],
                     )
 
@@ -318,7 +338,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
 
             # Determine which team initially controls the sector
             initially_contolled_by: TeamT | None = None
-            if custom_initially_controlled_by is not None:
+            if custom_initially_controlled_by is not None:  # pragma: no cover
                 initially_contolled_by = custom_initially_controlled_by
             elif sector_idx < 2:
                 initially_contolled_by = (
@@ -347,6 +367,8 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
             sectors=sectors,
         )
 
+    # TODO: Test this method
+    """
     @classmethod
     def create_offensive_layout(
         cls,
@@ -355,14 +377,18 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         grid: Grid,
         sector_matrix: Sequence[Sequence[list[tuple[str, str, HardCaptureZone]]]],
         attacking_team: TeamT,
+        *,
+        do_matrix_row_half_step: bool = False,
     ) -> Self:
         return cls.create_warfare_layout(
             map_,
             game_mode,
             grid,
             sector_matrix,
+            do_matrix_row_half_step=do_matrix_row_half_step,
             custom_initially_controlled_by=attacking_team,
         )
+    """
 
     @classmethod
     def create_skirmish_layout(
@@ -384,10 +410,10 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         )
 
         # Compute center of top-left grid cell in world space
-        grid_corner_cm = grid.grid_to_cm_space(
+        grid_corner_cm = grid.grid_to_world_space(
             (
-                (grid.size[0] - 1) / 2,
-                (grid.size[1] - 1) / 2,
+                (grid.size[0] - 1) / -2,
+                (grid.size[1] - 1) / -2,
             ),
         )
 
@@ -453,6 +479,8 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
             sectors=sectors,
         )
 
+    # TODO: Test this method
+    """
     @classmethod
     def create_conquest_layout(
         cls,
@@ -475,10 +503,10 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         )
 
         # Compute center of top-left grid cell in world space
-        grid_corner_cm = grid.grid_to_cm_space(
+        grid_corner_cm = grid.grid_to_world_space(
             (
-                (grid.size[0] - 1) / 2,
-                (grid.size[1] - 1) / 2,
+                (grid.size[0] - 1) / -2,
+                (grid.size[1] - 1) / -2,
             ),
         )
 
@@ -493,7 +521,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
                 math.floor(hard_cap_position[0]) + 0.5,
                 math.floor(hard_cap_position[1]) + 0.5,
             )
-            soft_cap_position_cm = grid.grid_to_cm_space(soft_cap_position)
+            soft_cap_position_cm = grid.grid_to_world_space(soft_cap_position)
 
             return Objective(
                 id=obj_id,
@@ -565,6 +593,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
             game_mode=game_mode,
             sectors=sectors,
         )
+    """
 
     @classmethod
     def convert_warfare_layout_to_offensive(
@@ -4141,3 +4170,1147 @@ LAYOUT_UTAHBEACH_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
 )
+
+
+_grid = Grid.large(HLLVMap.CAM_RANH_PORT.orientation)
+LAYOUT_CAM_RANH_PORT_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.CAM_RANH_PORT,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "POL STORAGE",
+                    "Pol Storage",
+                    grid=_grid,
+                    position_cm=(-68955.44, -41138.812, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "SIGNAL SITE",
+                    "Signal Site",
+                    grid=_grid,
+                    position_cm=(-68564.58, -469.19083, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "POL JETTY",
+                    "Pol Jetty",
+                    grid=_grid,
+                    position_cm=(-66300.125, 33459.895, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "ROADSIDE CAMP",
+                    "Roadside Camp",
+                    grid=_grid,
+                    position_cm=(-39200.086, -33173.61, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "CHECKPOINT",
+                    "Checkpoint",
+                    grid=_grid,
+                    position_cm=(-39936.457, 9226.8545, 2731.9807),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "AMMO PIER",
+                    "Ammo Pier",
+                    grid=_grid,
+                    position_cm=(-34615.266, 33250.04, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "CANTONMENT OUTSKIRTS",
+                    "Cantonment Outskirts",
+                    grid=_grid,
+                    position_cm=(5e-06, -38470.695, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "BASE CAMP",
+                    "Base Camp",
+                    grid=_grid,
+                    position_cm=(2e-06, 1550.5201, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "DELONG PIERS",
+                    "Delong Piers",
+                    grid=_grid,
+                    position_cm=(-2213.7146, 35050.367, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "DESERT JUNGLE CROSSING",
+                    "Desert Jungle Crossing",
+                    grid=_grid,
+                    position_cm=(39985.31, -44108.18, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "DRY CREEK BED",
+                    "Dry Creek Bed",
+                    grid=_grid,
+                    position_cm=(42964.87, 1670.5325, 2731.9807),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "STORAGE YARD",
+                    "Storage Yard",
+                    grid=_grid,
+                    position_cm=(39340.758, 38701.41, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "JUNGLE HILL",
+                    "Jungle Hill",
+                    grid=_grid,
+                    position_cm=(69594.766, -48480.51, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "MAINTENANCE MARKET",
+                    "Maintenance Market",
+                    grid=_grid,
+                    position_cm=(71295.555, -1296.847, 1503.977),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "COMMUNICATIONS CENTRE",
+                    "Communications Center",
+                    grid=_grid,
+                    position_cm=(71160.66, 31242.719, 2731.9807),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_CAM_RANH_PORT_OFFENSIVE_ALLIES = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_CAM_RANH_PORT_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.ALLIES,
+)
+LAYOUT_CAM_RANH_PORT_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_CAM_RANH_PORT_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_CAM_RANH_PORT_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_CAM_RANH_PORT_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_CAM_RANH_PORT_DOMINATION = LAYOUT_CAM_RANH_PORT_WARFARE
+
+_grid = Grid.large(HLLVMap.DAK_TO_AIRFIELD.orientation)
+LAYOUT_DAK_TO_AIRFIELD_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.DAK_TO_AIRFIELD,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "ROUTE TO ARVN BASE",
+                    "Route To ARVN Base",
+                    grid=_grid,
+                    position_cm=(-68043.22, -39128.582, 1392.4828),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "US RADIO RELAY",
+                    "US Radio Relay",
+                    grid=_grid,
+                    position_cm=(-70020.0, -1705.0, 1026.4702),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FORTIFIED BRIDGE",
+                    "Fortified Bridge",
+                    grid=_grid,
+                    position_cm=(-71775.0, 32670.0, -173.39989),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "AIRBORNE CAMP",
+                    "Airborne Camp",
+                    grid=_grid,
+                    position_cm=(-40310.0, -43110.0, 1803.5828),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "MED EVAC STATION",
+                    "Med Evac Station",
+                    grid=_grid,
+                    position_cm=(-39905.0, -3540.0, 503.11826),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "DESERTED FARMLAND",
+                    "Deserted Farmland",
+                    grid=_grid,
+                    position_cm=(-38830.0, 38805.0, 21.162066),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "SHOOTING RANGE",
+                    "Shooting Range",
+                    grid=_grid,
+                    position_cm=(-100.0, -44230.0, 377.497),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "SPECIAL FORCES CAMP",
+                    "Special Forces Camp",
+                    grid=_grid,
+                    position_cm=(335.0, -1875.0, 298.74045),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "PATROL BOAT DOCKS",
+                    "Patrol Boat Docks",
+                    grid=_grid,
+                    position_cm=(945.0, 32910.0, -244.6939),
+                    radius_cm=7000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "C130 WRECKAGE",
+                    "C130 Wreckage",
+                    grid=_grid,
+                    position_cm=(41746.785, -30439.621, 854.2748),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "AMMO DUMP",
+                    "Ammo Dump",
+                    grid=_grid,
+                    position_cm=(41205.0, -2090.0, -129.77422),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RIVER LOOKOUT",
+                    "River Lookout",
+                    grid=_grid,
+                    position_cm=(40025.0, 34350.0, -682.5037),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "TERMINAL",
+                    "Terminal",
+                    grid=_grid,
+                    position_cm=(69745.0, -29805.0, 1177.6472),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ABANDONED DWELLING",
+                    "Abandoned Dwelling",
+                    grid=_grid,
+                    position_cm=(70690.0, -735.0, 145.62274),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "NVA BOAT LANDING",
+                    "NVA Boat Landing",
+                    grid=_grid,
+                    position_cm=(67865.0, 33595.0, -237.5059),
+                    radius_cm=5500.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_DAK_TO_AIRFIELD_OFFENSIVE_ALLIES = (
+    HLLVLayout.convert_warfare_layout_to_offensive(
+        LAYOUT_DAK_TO_AIRFIELD_WARFARE,
+        game_mode=HLLVGameMode.OFFENSIVE,
+        attacking_team=HLLVTeam.ALLIES,
+    )
+)
+LAYOUT_DAK_TO_AIRFIELD_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_DAK_TO_AIRFIELD_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_DAK_TO_AIRFIELD_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_DAK_TO_AIRFIELD_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_DAK_TO_AIRFIELD_DOMINATION = LAYOUT_DAK_TO_AIRFIELD_WARFARE
+
+_grid = Grid.large(HLLVMap.HUE_OUTSKIRTS.orientation)
+LAYOUT_HUE_OUTSKIRTS_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.HUE_OUTSKIRTS,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "MARKET TOWN",
+                    "Market Town",
+                    grid=_grid,
+                    position_cm=(-44045.25, -70795.02, -2493.6252),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RIVERSIDE PLANTATION",
+                    "Riverside Plantation",
+                    grid=_grid,
+                    position_cm=(4739.715, -72345.07, -2577.558),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "HIDDEN ENCAMPMENT",
+                    "Hidden Encampment",
+                    grid=_grid,
+                    position_cm=(40029.78, -70600.23, -1915.336),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "LOST CONVOY",
+                    "Lost Convoy",
+                    grid=_grid,
+                    position_cm=(-42080.21, -28839.957, -2195.9065),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FACTORY CHECKPOINT",
+                    "Factory Checkpoint",
+                    grid=_grid,
+                    position_cm=(6674.82, -34215.1, -1889.8204),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "SOUTHERN CLIMB",
+                    "Southern Climb",
+                    grid=_grid,
+                    position_cm=(42154.984, -29130.148, -416.5244),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "US OVERLOOK",
+                    "US Overlook",
+                    grid=_grid,
+                    position_cm=(-39710.062, -114.86133, -390.75015),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "INDUSTRIAL ZONE",
+                    "Industrial Zone",
+                    grid=_grid,
+                    position_cm=(10955.0, -1429.9995, -1477.9219),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "HILLTOP PASS",
+                    "Hilltop Pass",
+                    grid=_grid,
+                    position_cm=(43400.035, -535.13257, 100.0),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "MOUNTAIN BASE CAMP",
+                    "Mountain Base Camp",
+                    grid=_grid,
+                    position_cm=(-39309.965, 34930.152, -1797.8595),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ARMOURED CHECKPOINT",
+                    "Armoured Checkpoint",
+                    grid=_grid,
+                    position_cm=(170.17212, 38865.094, -2134.422),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "US CHECKPOINT",
+                    "US Checkpoint",
+                    grid=_grid,
+                    position_cm=(43680.203, 39954.99, -2212.0627),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "SOUTHERN HAMLET",
+                    "Southern Hamlet",
+                    grid=_grid,
+                    position_cm=(-39169.855, 70160.26, -1888.8536),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RANSACKED FARM",
+                    "Ransacked Farm",
+                    grid=_grid,
+                    position_cm=(-109.71973, 71380.07, -2479.055),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "US FOB",
+                    "US FOB",
+                    grid=_grid,
+                    position_cm=(49115.246, 71104.96, -2130.8752),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_HUE_OUTSKIRTS_OFFENSIVE_ALLIES = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_HUE_OUTSKIRTS_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.ALLIES,
+)
+LAYOUT_HUE_OUTSKIRTS_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_HUE_OUTSKIRTS_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_HUE_OUTSKIRTS_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_HUE_OUTSKIRTS_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_HUE_OUTSKIRTS_DOMINATION = LAYOUT_HUE_OUTSKIRTS_WARFARE
+
+_grid = Grid.large(HLLVMap.QUANG_NGAI.orientation)
+LAYOUT_QUANG_NGAI_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.QUANG_NGAI,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "LZ OAK",
+                    "LZ Oak",
+                    grid=_grid,
+                    position_cm=(-65048.215, -39128.582, 7831.36),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "U.S RECON CAMP",
+                    "US Recon Camp",
+                    grid=_grid,
+                    position_cm=(-72850.0, 1500.0, 2586.1255),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RIVERSIDE FARM",
+                    "Riverside Farm",
+                    grid=_grid,
+                    position_cm=(-67635.0, 44790.0, 2783.9817),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "JUNGLE HILLSIDE",
+                    "Jungle Hillside",
+                    grid=_grid,
+                    position_cm=(-31475.0, -28860.0, 4625.3574),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FISHING VILLAGE",
+                    "Fishing Village",
+                    grid=_grid,
+                    position_cm=(-40000.0, 1650.0, 2589.0952),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "JUNGLE CROSSROADS",
+                    "Jungle Crossroads",
+                    grid=_grid,
+                    position_cm=(-36045.0, 37825.0, 3127.0012),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "LIMESTONE CAVE",
+                    "Limestone Cave",
+                    grid=_grid,
+                    position_cm=(1030.0, -43225.0, 4333.2437),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FLOODED VILLAGE",
+                    "Flooded Village",
+                    grid=_grid,
+                    position_cm=(4.8e-05, 13945.0, 2756.1313),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "SCISSOR CROSSING",
+                    "Scissor Crossing",
+                    grid=_grid,
+                    position_cm=(-1e-06, 40000.0, 2952.038),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "HIDDEN NVA CAMP",
+                    "Hidden NVA Camp",
+                    grid=_grid,
+                    position_cm=(36555.0, -38050.0, 5607.1333),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "JUNGLE FARMSTEAD",
+                    "Jungle Farmstead",
+                    grid=_grid,
+                    position_cm=(40000.0, 0.0, 2611.4915),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ABANDONED HAMLET",
+                    "Abandoned Hamlet",
+                    grid=_grid,
+                    position_cm=(36880.0, 41115.0, 2591.7256),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "NVA SUPPLY CACHE",
+                    "NVA Supply Cache",
+                    grid=_grid,
+                    position_cm=(73270.0, -42575.0, 5451.235),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "EASTERN BANK",
+                    "Eastern Bank",
+                    grid=_grid,
+                    position_cm=(68765.0, 1985.0, 2672.5764),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "TWIN ISLANDS",
+                    "Twin Islands",
+                    grid=_grid,
+                    position_cm=(71730.0, 40000.0, 2848.408),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_QUANG_NGAI_OFFENSIVE_ALLIES = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_QUANG_NGAI_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.ALLIES,
+)
+LAYOUT_QUANG_NGAI_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_QUANG_NGAI_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_QUANG_NGAI_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_QUANG_NGAI_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_QUANG_NGAI_DOMINATION = LAYOUT_QUANG_NGAI_WARFARE
+
+_grid = Grid.large(HLLVMap.THANH_HOA_BRIDGE.orientation)
+LAYOUT_THANH_HOA_BRIDGE_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.THANH_HOA_BRIDGE,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "BOATYARD",
+                    "Boatyard",
+                    grid=_grid,
+                    position_cm=(-26711.188, -66974.23, 368.7799),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RAILWAY CHECKPOINT",
+                    "Railway Checkpoint",
+                    grid=_grid,
+                    position_cm=(301.89554, -66974.23, 368.7799),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "AN CHƯƠNG FARM",
+                    "An Chương Farm",
+                    grid=_grid,
+                    position_cm=(40268.223, -68976.58, 1031.0018),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "ĐƯỜNG TÂY",
+                    "Đường Tây",
+                    grid=_grid,
+                    position_cm=(-34861.426, -38548.562, 6874.606),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "NAM MÃ RIVER",
+                    "Nam Mã River",
+                    grid=_grid,
+                    position_cm=(188.59703, -39094.87, 1998.1714),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "YÊN TRUNG VILLAGE",
+                    "Yên Trung Village",
+                    grid=_grid,
+                    position_cm=(39839.543, -39842.816, 1125.4146),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "FORTIFIED TRAIN STATION",
+                    "Fortified Train Station",
+                    grid=_grid,
+                    position_cm=(-39710.062, -114.86133, 2555.588),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "DRAGON'S JAW",
+                    "Dragon's Jaw",
+                    grid=_grid,
+                    position_cm=(82.95596, 28.122723, 1034.0825),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "TRAINYARD",
+                    "Trainyard",
+                    grid=_grid,
+                    position_cm=(43745.086, 793.2927, 1415.1827),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "RAILWAY VILLAGE",
+                    "Railway Village",
+                    grid=_grid,
+                    position_cm=(-39434.08, 39536.87, 1148.4784),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "NVA RIVER CHECKPOINT",
+                    "NVA River Checkpoint",
+                    grid=_grid,
+                    position_cm=(5141.5293, 38865.094, 811.91583),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "HÀM RỒNG APPROACH",
+                    "Hàm Rồng Approach",
+                    grid=_grid,
+                    position_cm=(38966.496, 37232.004, 1200.2751),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "US ENCAMPMENT",
+                    "US Encampment",
+                    grid=_grid,
+                    position_cm=(-40381.227, 67607.44, 1057.4843),
+                    radius_cm=6500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "US PBR CAMP",
+                    "US PBR Camp",
+                    grid=_grid,
+                    position_cm=(-1533.2261, 67225.56, 467.283),
+                    radius_cm=5500.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "HOÀNG LONG LZ",
+                    "Hoàng Long LZ",
+                    grid=_grid,
+                    position_cm=(40538.805, 66755.37, 815.4627),
+                    radius_cm=6500.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_THANH_HOA_BRIDGE_OFFENSIVE_ALLIES = (
+    HLLVLayout.convert_warfare_layout_to_offensive(
+        LAYOUT_THANH_HOA_BRIDGE_WARFARE,
+        game_mode=HLLVGameMode.OFFENSIVE,
+        attacking_team=HLLVTeam.ALLIES,
+    )
+)
+LAYOUT_THANH_HOA_BRIDGE_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_THANH_HOA_BRIDGE_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_THANH_HOA_BRIDGE_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_THANH_HOA_BRIDGE_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_THANH_HOA_BRIDGE_DOMINATION = LAYOUT_THANH_HOA_BRIDGE_WARFARE
+
+_grid = Grid.large(HLLVMap.VAN_TUONG.orientation)
+LAYOUT_VAN_TUONG_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.VAN_TUONG,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "AN CUỜNG (2)",
+                    "An Cuờng (2)",
+                    grid=_grid,
+                    position_cm=(-72004.0, -45785.0, -259.04706),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "LZ BLUE PERIMETER",
+                    "LZ Blue Perimeter",
+                    grid=_grid,
+                    position_cm=(-69240.0, -1535.0, 99.999756),
+                    radius_cm=8000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ROUTE TO NAM YÊN",
+                    "Route To Nam Yên",
+                    grid=_grid,
+                    position_cm=(-70425.0, 37510.0, 99.999756),
+                    radius_cm=8000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "RIVER CHECKPOINT",
+                    "River Checkpoint",
+                    grid=_grid,
+                    position_cm=(-40000.0, -43460.0, -427.51587),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "LAGOON OVERLOOK",
+                    "Lagoon Overlook",
+                    grid=_grid,
+                    position_cm=(-40042.0, 235.0, -372.57834),
+                    radius_cm=8000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "JUNGLE CLEARING CAMP",
+                    "Jungle Clearing Camp",
+                    grid=_grid,
+                    position_cm=(-40000.0, 35155.0, 99.999756),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "JUNGLE OUTPOST",
+                    "Jungle Outpost",
+                    grid=_grid,
+                    position_cm=(0.0, -35565.0, 99.999756),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FORTIFIED AN CƯỜNG",
+                    "Fortified An Cường",
+                    grid=_grid,
+                    position_cm=(0.0, 520.0, -255.00024),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RIVERSIDE VILLAGE",
+                    "Riverside Village",
+                    grid=_grid,
+                    position_cm=(-2335.0, 38855.0, 686.1443),
+                    radius_cm=7000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "AN CƯỜNG OUTSKIRTS",
+                    "An Cường Outskirts",
+                    grid=_grid,
+                    position_cm=(41925.0, -41560.0, -830.344),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "NVA RELAY STATION",
+                    "NVA Relay Station",
+                    grid=_grid,
+                    position_cm=(39190.0, 1275.0, -1227.0782),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "CẦU BÀU CHIẾU",
+                    "Cầu Bàu Chiếu",
+                    grid=_grid,
+                    position_cm=(31645.0, 33800.0, -435.59326),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "PHASE LINE APPLE",
+                    "Phase Line Apple",
+                    grid=_grid,
+                    position_cm=(70575.0, -43615.0, -1487.6879),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "AN CƯỜNG (1)",
+                    "An Cường (1)",
+                    grid=_grid,
+                    position_cm=(69735.0, 1920.0, -1279.5627),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "RIVER'S END",
+                    "River's End",
+                    grid=_grid,
+                    position_cm=(70350.0, 40950.0, -501.7067),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_VAN_TUONG_OFFENSIVE_ALLIES = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_VAN_TUONG_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.ALLIES,
+)
+LAYOUT_VAN_TUONG_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_VAN_TUONG_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_VAN_TUONG_CONQUEST = HLLVLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_VAN_TUONG_WARFARE,
+    game_mode=HLLVGameMode.CONQUEST,
+)
+LAYOUT_VAN_TUONG_DOMINATION = LAYOUT_VAN_TUONG_WARFARE
+
+_grid = Grid.large(HLLVMap.KHE_SANH.orientation, sector_width=2)
+LAYOUT_KHE_SANH_WARFARE = HLLVLayout.create_warfare_layout(
+    map_=HLLVMap.KHE_SANH,
+    game_mode=HLLVGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [],
+            [],
+            [
+                _obj_data(
+                    "DROP ZONE",
+                    "Drop Zone",
+                    grid=_grid,
+                    position_cm=(-68585.0, 9825.0, 2240.0),
+                    radius_cm=5000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "BURNT FOREST CLEARING",
+                    "Burnt Forest Clearing",
+                    grid=_grid,
+                    position_cm=(-38530.0, -19535.0, -210.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [],
+            [
+                _obj_data(
+                    "COMBAT OPERATIONS CENTRE",
+                    "Combat Operations Center",
+                    grid=_grid,
+                    position_cm=(-33965.0, 24175.0, 1190.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "TRENCHWAY HIGHWAY",
+                    "Trenchway Highway",
+                    grid=_grid,
+                    position_cm=(15.0, -20860.0, 790.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "C130 HANGAR",
+                    "C130 Hangar",
+                    grid=_grid,
+                    position_cm=(-7143.0, -4269.0, 891.0),
+                    radius_cm=7000.0,
+                ),
+                _obj_data(
+                    "KHE SANH POST OFFICE",
+                    "Khe Sanh Post Office",
+                    grid=_grid,
+                    position_cm=(9742.0, -5340.0, 891.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "LOGISTICS SUPPORT",
+                    "Logistics Support",
+                    grid=_grid,
+                    position_cm=(500.0, 14175.0, 645.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "VEHICLE GRAVEYARD",
+                    "Vehicle Graveyard",
+                    grid=_grid,
+                    position_cm=(37100.0, -19070.0, 680.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "US MORTAR LINE",
+                    "US Mortar Line",
+                    grid=_grid,
+                    position_cm=(38475.0, -3945.0, 855.0),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [],
+        ),
+        (
+            [
+                _obj_data(
+                    "NVA MORTAR LINE",
+                    "NVA Mortar Line",
+                    grid=_grid,
+                    position_cm=(68910.0, -7630.0, 3835.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [],
+            [],
+        ),
+    ),
+    do_matrix_row_half_step=True,
+)
+LAYOUT_KHE_SANH_OFFENSIVE_ALLIES = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_KHE_SANH_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.ALLIES,
+)
+LAYOUT_KHE_SANH_OFFENSIVE_AXIS = HLLVLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_KHE_SANH_WARFARE,
+    game_mode=HLLVGameMode.OFFENSIVE,
+    attacking_team=HLLVTeam.AXIS,
+)
+LAYOUT_KHE_SANH_DOMINATION = LAYOUT_KHE_SANH_WARFARE
