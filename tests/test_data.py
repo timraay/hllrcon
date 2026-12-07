@@ -365,6 +365,11 @@ class TestDataLayers:
         assert layer3.attacking_faction is None
         assert layer3.defending_faction is None
 
+    def test_layer_props(self) -> None:
+        layer = HLLLayer.KURSK_OFFENSIVE_GER_DAY
+        assert layer.grid is layer.layout.grid
+        assert layer.sectors is layer.layout.sectors
+
     def test_layer_parse_id_small(self) -> None:
         layer = HLLLayer.by_id("FOO_S_1942_Rain_P_Skirmish", strict=False)
         assert layer.map.id == "FOO"
@@ -545,7 +550,7 @@ class TestDataLayouts:
         assert not zone.is_inside((-21000, 40000))
 
     def test_sector_is_inside(self) -> None:
-        sector = HLLLayer.KHARKOV_WARFARE_DAY.layout.sectors[2]
+        sector = HLLLayer.KHARKOV_WARFARE_DAY.sectors[2]
 
         assert sector.is_inside((0, 0))
         assert sector.is_inside((0, 19000))

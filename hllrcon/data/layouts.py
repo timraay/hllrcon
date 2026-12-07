@@ -352,7 +352,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
     grid: Annotated[Grid, Field(exclude=False)]
     map: Annotated[MapT, model_serializer(str)]
     game_mode: Annotated[GameModeT, model_serializer(str)]
-    sectors: list[Sector[TeamT]]
+    sectors: Sequence[Sector[TeamT]]
     """A list of sectors. Sectors are ordered from left to right or top to bottom
     depending on the map orientation."""
 

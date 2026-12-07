@@ -2,7 +2,7 @@
 # ruff: noqa: N802
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from functools import cached_property
 from typing import Annotated, ClassVar, Generic, Never, Self, TypeAlias, TypeVar
@@ -259,6 +259,19 @@ class _Layer(
                 raise
 
             return cls._parse_id(id_)
+
+    @property
+    def grid(self) -> Grid:
+        return self.layout.grid
+
+    @property
+    def sectors(self) -> Sequence[layouts.Sector[TeamT]]:
+        """A list of sectors.
+
+        Sectors are ordered from left to right or top to bottom depending on the map
+        orientation.
+        """
+        return self.layout.sectors
 
     @computed_field
     @cached_property
