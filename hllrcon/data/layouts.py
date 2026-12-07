@@ -27,9 +27,23 @@ def make_2d(value: Pos2D | Pos3D) -> Pos2D:  # pragma: no cover
 
 
 class Grid(BaseModel, frozen=True):
+    """A grid of cells.
+
+    Grids are centered around the origin.
+
+    For non-Skirmish modes, a grid is usually 5x3 or 3x5 in size depending on the map
+    orientation, with each cell being roughly 40,000cm x 40,000cm in size.
+    """
+
     size: tuple[int, int]
+    """The size of the grid in cells."""
     cell_size_cm: Pos2D
+    """The size of each cell in centimeters."""
     offset_cm: Pos2D
+    """The center position of the grid in centimeters.
+
+    An offset of (0, 0) means the grid is centered around the origin.
+    """
 
     @classmethod
     def large(
@@ -66,6 +80,19 @@ class Grid(BaseModel, frozen=True):
         )
 
     def world_to_grid_space(self, position_cm: Pos2D | Pos3D) -> Pos2D:
+        """Convert a position in world space (centimeters) to grid space (cells).
+
+        Parameters
+        ----------
+        position_cm : Pos2D | Pos3D
+            The position in world space.
+
+        Returns
+        -------
+        Pos2D
+            The position in grid space.
+
+        """
         x, y = make_2d(position_cm)
         ox, oy = self.offset_cm
         return (
@@ -74,6 +101,19 @@ class Grid(BaseModel, frozen=True):
         )
 
     def grid_to_world_space(self, position: Pos2D) -> Pos2D:
+        """Convert a position in grid space (cells) to world space (centimeters).
+
+        Parameters
+        ----------
+        position : Pos2D
+            The position in grid space.
+
+        Returns
+        -------
+        Pos2D
+            The position in world space.
+
+        """
         gx, gy = position
         ox, oy = self.offset_cm
         return (
@@ -84,6 +124,7 @@ class Grid(BaseModel, frozen=True):
     @computed_field  # type: ignore[misc]
     @cached_property
     def size_cm(self) -> Pos2D:
+        """The size of the grid in centimeters."""
         return (
             self.size[0] * self.cell_size_cm[0],
             self.size[1] * self.cell_size_cm[1],
@@ -92,6 +133,10 @@ class Grid(BaseModel, frozen=True):
     @computed_field  # type: ignore[misc]
     @cached_property
     def offset(self) -> Pos2D:
+        """The center position of the grid in cells.
+
+        An offset of (0, 0) means the grid is centered around the origin.
+        """
         return (
             self.offset_cm[0] / self.cell_size_cm[0],
             self.offset_cm[1] / self.cell_size_cm[1],
@@ -101,14 +146,29 @@ class Grid(BaseModel, frozen=True):
 class Shape(BaseModel, ABC, frozen=True):
     grid: Annotated[Grid, Field(exclude=True)]
     position_cm: Pos2D | Pos3D
+    """The position of the shape in world space (centimeters)."""
 
     @computed_field  # type: ignore[misc]
     @cached_property
     def position(self) -> Pos2D:
+        """The position of the shape in grid space (cells)."""
         return self.grid.world_to_grid_space(self.position_cm)
 
     @abstractmethod
-    def is_inside(self, position_cm: Pos2D | Pos3D) -> bool: ...
+    def is_inside(self, position_cm: Pos2D | Pos3D) -> bool:
+        """Check if a position in world space (centimeters) is contained by this shape.
+
+        Parameters
+        ----------
+        position_cm : Pos2D | Pos3D
+            The position in world space.
+
+        Returns
+        -------
+        bool
+            True if the position is inside the shape, False otherwise.
+
+        """
 
 
 def get_bounds(position: Pos2D, size: Pos2D) -> tuple[Pos2D, Pos2D]:
@@ -122,10 +182,12 @@ def get_bounds(position: Pos2D, size: Pos2D) -> tuple[Pos2D, Pos2D]:
 class Rectangle(Shape, frozen=True):
     position_cm: Pos2D
     size_cm: Pos2D
+    """The dimensions of the rectangle in world space (centimeters)."""
 
     @computed_field  # type: ignore[misc]
     @cached_property
     def size(self) -> Pos2D:
+        """The dimensions of the rectangle in grid space (cells)."""
         return (
             self.size_cm[0] / self.grid.cell_size_cm[0],
             self.size_cm[1] / self.grid.cell_size_cm[1],
@@ -134,11 +196,19 @@ class Rectangle(Shape, frozen=True):
     @computed_field  # type: ignore[misc]
     @cached_property
     def bounds_cm(self) -> tuple[Pos2D, Pos2D]:
+        """The bounds of the rectangle in world space (centimeters).
+
+        Returns a tuple containing the lowest and highest coordinates of the rectangle.
+        """
         return get_bounds(self.position_cm, self.size_cm)
 
     @computed_field  # type: ignore[misc]
     @cached_property
     def bounds(self) -> tuple[Pos2D, Pos2D]:
+        """The bounds of the rectangle in grid space (cells).
+
+        Returns a tuple containing the lowest and highest coordinates of the rectangle.
+        """
         return get_bounds(self.position, self.size)
 
     def is_inside(self, position_cm: Pos2D | Pos3D) -> bool:
@@ -152,10 +222,12 @@ class Rectangle(Shape, frozen=True):
 class Sphere(Shape, frozen=True):
     position_cm: Pos3D
     radius_cm: float
+    """The radius of the sphere in world space (centimeters)."""
 
     @computed_field  # type: ignore[misc]
     @cached_property
     def radius(self) -> float:
+        """The radius of the sphere in grid space (cells)."""
         return self.radius_cm / max(self.grid.cell_size_cm)
 
     def is_inside(self, position_cm: Pos2D | Pos3D) -> bool:
@@ -172,6 +244,19 @@ class CaptureZone(BaseModel, Generic[ShapeT], frozen=True):
     shape: ShapeT
 
     def is_inside(self, position_cm: Pos2D | Pos3D) -> bool:
+        """Check if a position is inside of this capture zone.
+
+        Parameters
+        ----------
+        position_cm : Pos2D | Pos3D
+            The position in world space.
+
+        Returns
+        -------
+        bool
+            True if the position is inside the capture zone, False otherwise.
+
+        """
         return self.shape.is_inside(position_cm)
 
 
@@ -180,13 +265,33 @@ HardCaptureZone = CaptureZone[Sphere]
 
 
 class Objective(BaseModel, frozen=True):
+    """An objective.
+
+    An objective is a point of interest on the map that, when active, can be controlled.
+    Teams capture objectives by establishing a presence in the objective's hard and soft
+    capture zones.
+    """
+
     id: str
+    """The ID of the objective."""
     name: str
+    """A name for the objective."""
     soft_capture_zone: SoftCaptureZone
+    """The soft capture zone of the objective."""
     hard_capture_zone: HardCaptureZone
+    """The hard capture zone, or strongpoint, of the objective."""
 
 
 class Sector(Rectangle, Generic[TeamT], frozen=True):
+    """A sector.
+
+    A sector is a row or column on the map. Sectors usually contain one or more possible
+    objectives, and help establish boundaries of larger controllable territories.
+
+    On Warfare and Offensive maps, teams need to capture an objective in a sector before
+    they can progress to the next sector.
+    """
+
     objectives: list[Objective]
     initially_controlled_by: TeamT | None = None
 
@@ -234,10 +339,18 @@ def _with_offset(
 
 
 class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
+    """The general layout of a map.
+
+    The layout defines the size and position of the map, as well as the locations and
+    boundaries of sectors and objectives.
+    """
+
     grid: Annotated[Grid, Field(exclude=False)]
     map: MapT
     game_mode: GameModeT
     sectors: list[Sector[TeamT]]
+    """A list of sectors. Sectors are ordered from left to right or top to bottom
+    depending on the map orientation."""
 
     @classmethod
     def create_warfare_layout(  # noqa: C901
