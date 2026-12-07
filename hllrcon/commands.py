@@ -1871,8 +1871,8 @@ class HLLVRconCommands(_RconCommands):
                     map_id if isinstance(map_id, AnyLayer) else HLLVLayer.by_id(map_id)
                 )
 
-                for j, capture_zone in enumerate(layer.sectors[i - 1].capture_zones):
-                    if capture_zone.strongpoint.id == sector:
+                for j, objective in enumerate(layer.layout.sectors[i - 1].objectives):
+                    if objective.id.lower() == sector.lower():
                         sectors.append(j)
                         break
                 else:

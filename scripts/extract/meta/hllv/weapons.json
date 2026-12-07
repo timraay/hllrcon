@@ -3,7 +3,7 @@
     "name": "M16A1",
     "type": "Assault Rifle"
   },
-  "M16A1 - 30 rounds": {
+  "M16A1 - 30 Rounds": {
     "name": "M16A1 w/30 mag",
     "type": "Assault Rifle"
   },
@@ -11,8 +11,20 @@
     "name": "M14",
     "type": "Semi-Auto Rifle"
   },
-  "M1A1 Thompson ": {
+  "L1A1": {
+    "name": "L1A1",
+    "type": "Semi-Auto Rifle"
+  },
+  "Stoner 63 AR": {
+    "name": "Stoner 63 (AR)",
+    "type": "Assault Rifle"
+  },
+  "M1A1 Thompson": {
     "name": "M1A1 Thompson",
+    "type": "Submachine Gun"
+  },
+  "F1 SMG": {
+    "name": "F1",
     "type": "Submachine Gun"
   },
   "TNT": {
@@ -70,6 +82,11 @@
   "M40": {
     "name": "M40",
     "type": "Bolt Action Rifle",
+    "magnification": 4
+  },
+  "M14 Scoped": {
+    "name": "M14 w/Scope",
+    "type": "Semi-Auto Rifle",
     "magnification": 4
   },
   "M79 ": {
@@ -151,8 +168,13 @@
     "type": "Anti-Tank Mine"
   },
   "Type 53 PU": {
-    "name": "Type 53",
+    "name": "Type 53 w/Scope",
     "type": "Bolt Action Rifle",
+    "magnification": 4
+  },
+  "SVD Dragunov": {
+    "name": "SVD",
+    "type": "Semi-Auto Rifle",
     "magnification": 4
   },
   "LPO-50": {
@@ -180,6 +202,10 @@
   },
   "K50M Drum": {
     "name": "K-50M w/Drum",
+    "type": "Submachine Gun"
+  },
+  "Mat-49": {
+    "name": "MAT-49",
     "type": "Submachine Gun"
   },
   "Type 54": {

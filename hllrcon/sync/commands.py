@@ -108,8 +108,8 @@ P = ParamSpec("P")
 T = TypeVar("T")
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
-_GameModeLiteral: TypeAlias = Literal["Warfare", "Offensive", "Conquest", "Skirmish"]
-HLLGameModeLiteral: TypeAlias = _GameModeLiteral
+_GameModeLiteral: TypeAlias = Literal["Warfare", "Offensive", "Conquest"]
+HLLGameModeLiteral: TypeAlias = _GameModeLiteral | Literal["Skirmish"]
 HLLVGameModeLiteral: TypeAlias = _GameModeLiteral | Literal["Domination"]
 GameModeLiteral: TypeAlias = HLLGameModeLiteral | HLLVGameModeLiteral
 
@@ -1875,8 +1875,8 @@ class HLLVSyncRconCommands(_SyncRconCommands):
                     map_id if isinstance(map_id, AnyLayer) else HLLVLayer.by_id(map_id)
                 )
 
-                for j, capture_zone in enumerate(layer.sectors[i - 1].capture_zones):
-                    if capture_zone.strongpoint.id == sector:
+                for j, objective in enumerate(layer.layout.sectors[i - 1].objectives):
+                    if objective.id.lower() == sector.lower():
                         sectors.append(j)
                         break
                 else:

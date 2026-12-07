@@ -494,6 +494,21 @@ class HLLVMap(_Map[HLLVFaction]):
             allies_direction=CardinalDirection.RIGHT_TO_LEFT,
         )
 
+    @class_cached_property
+    @classmethod
+    def KHE_SANH(cls) -> "HLLVMap":
+        return cls(
+            id="wdevg",
+            name="Khe Sanh",
+            tag="KHE",
+            year=1968,
+            pretty_name="Khe Sanh",
+            short_name="Khe Sanh",
+            allies=HLLVFaction.US,
+            axis=HLLVFaction.NVA,
+            allies_direction=CardinalDirection.LEFT_TO_RIGHT,
+        )
+
     ### INJECT "hllv maps" END
 
 
