@@ -7,6 +7,7 @@ from typing import Annotated, Generic, Self, TypeAlias, TypeVar
 
 from pydantic import BaseModel, Field, computed_field
 
+from hllrcon.data._utils import model_serializer
 from hllrcon.data.game_modes import HLLGameMode, HLLVGameMode, _GameMode
 from hllrcon.data.maps import CardinalDirection, HLLMap, HLLVMap, Orientation, _Map
 from hllrcon.data.teams import HLLTeam, HLLVTeam, _Team
@@ -293,7 +294,10 @@ class Sector(Rectangle, Generic[TeamT], frozen=True):
     """
 
     objectives: list[Objective]
-    initially_controlled_by: TeamT | None = None
+    initially_controlled_by: Annotated[
+        TeamT | None,
+        model_serializer(int, optional=True),
+    ] = None
 
 
 def _assert_valid_grid_size(
@@ -346,8 +350,8 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
     """
 
     grid: Annotated[Grid, Field(exclude=False)]
-    map: MapT
-    game_mode: GameModeT
+    map: Annotated[MapT, model_serializer(str)]
+    game_mode: Annotated[GameModeT, model_serializer(str)]
     sectors: list[Sector[TeamT]]
     """A list of sectors. Sectors are ordered from left to right or top to bottom
     depending on the map orientation."""
