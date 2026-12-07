@@ -63,7 +63,9 @@ ignore = [
     "ASYNC109",
     "TRY003",
     "PLR2004",
-    "PLR0913"
+    "PLR0913",
+    "PLR0917",
+    "CPY001"
 ]
 
 [tool.coverage.report]

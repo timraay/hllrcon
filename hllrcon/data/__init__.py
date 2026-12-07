@@ -94,12 +94,7 @@ __all__ = (
     "SoftCaptureZone",
     "TimeOfDay",
     "VehicleSeatType",
-    "VehicleSeatType",
     "VehicleType",
-    "VehicleType",
-    "VehicleType",
-    "WeaponType",
-    "WeaponType",
     "WeaponType",
     "Weather",
 )
