@@ -387,9 +387,9 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         _assert_valid_grid_size(grid, num_sectors, num_objs_per_sector, map_)
 
         obj_size_cm = grid.cell_size_cm
-        mirror_factions = map_.allies_direction in (
-            CardinalDirection.TOP_TO_BOTTOM,
-            CardinalDirection.LEFT_TO_RIGHT,
+        mirror_teams = map_.allies_direction in (
+            CardinalDirection.BOTTOM_TO_TOP,
+            CardinalDirection.RIGHT_TO_LEFT,
         )
 
         # Compute center of top-left grid cell in world space
@@ -459,11 +459,11 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
                 initially_contolled_by = custom_initially_controlled_by
             elif sector_idx < 2:
                 initially_contolled_by = (
-                    map_.axis.team if mirror_factions else map_.allies.team
+                    map_.axis.team if mirror_teams else map_.allies.team
                 )
             elif sector_idx > 2:
                 initially_contolled_by = (
-                    map_.allies.team if mirror_factions else map_.axis.team
+                    map_.allies.team if mirror_teams else map_.axis.team
                 )
 
             sector: Sector[TeamT] = Sector(
@@ -521,7 +521,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         _assert_valid_grid_size(grid, num_sectors, num_objs_per_sector, map_)
 
         obj_size_cm = grid.cell_size_cm
-        mirror_factions = map_.allies_direction in (
+        mirror_teams = map_.allies_direction in (
             CardinalDirection.TOP_TO_BOTTOM,
             CardinalDirection.LEFT_TO_RIGHT,
         )
@@ -571,11 +571,11 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
             initially_contolled_by: TeamT | None = None
             if sector_idx < 2:
                 initially_contolled_by = (
-                    map_.axis.team if mirror_factions else map_.allies.team
+                    map_.axis.team if mirror_teams else map_.allies.team
                 )
             elif sector_idx > 2:
                 initially_contolled_by = (
-                    map_.allies.team if mirror_factions else map_.axis.team
+                    map_.allies.team if mirror_teams else map_.axis.team
                 )
 
             sector: Sector[TeamT] = Sector(
@@ -614,7 +614,7 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
         _assert_valid_grid_size(grid, num_sectors, num_objs_per_sector, map_)
 
         obj_size_cm = grid.cell_size_cm
-        mirror_factions = map_.allies_direction in (
+        mirror_teams = map_.allies_direction in (
             CardinalDirection.TOP_TO_BOTTOM,
             CardinalDirection.LEFT_TO_RIGHT,
         )
@@ -686,11 +686,11 @@ class _Layout(Rectangle, Generic[MapT, GameModeT, TeamT], frozen=True):
             initially_contolled_by: TeamT | None = None
             if sector_idx < 2:
                 initially_contolled_by = (
-                    map_.axis.team if mirror_factions else map_.allies.team
+                    map_.axis.team if mirror_teams else map_.allies.team
                 )
             elif sector_idx > 2:
                 initially_contolled_by = (
-                    map_.allies.team if mirror_factions else map_.axis.team
+                    map_.allies.team if mirror_teams else map_.axis.team
                 )
 
             sector: Sector[TeamT] = Sector(
