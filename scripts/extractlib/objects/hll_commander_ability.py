@@ -14,7 +14,7 @@ class HLLCommanderAbilityProperties(Model):
     resource_cost: int = 50
     cooldown_time: float = 600.0
     ability_name: String
-    ability_tooltip: String
+    ability_tooltip: String | None = None
     action_score_on_execute: str | None = None
 
 

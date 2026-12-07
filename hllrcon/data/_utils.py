@@ -2,7 +2,7 @@
 
 
 import functools
-from collections.abc import Callable, Hashable
+from collections.abc import Callable, Hashable, Iterable
 from typing import (
     TYPE_CHECKING,
     Annotated,
@@ -157,7 +157,7 @@ class IndexedBaseModel(BaseModel, Generic[H, R]):
             A list of all model instances.
 
         """
-        return list(cls._lookup_map.values())  # type: ignore[return-value]
+        return list(cast("Iterable[Self]", cls._lookup_map.values()))
 
 
 class CaseInsensitiveIndexedBaseModel(IndexedBaseModel[str, R]):

@@ -1,6 +1,6 @@
 [project]
 name = "hllrcon"
-version = "2.0.0.7" # Don't forget to also bump `hllrcon.__version__`
+version = "2.1.0.0" # Don't forget to also bump `hllrcon.__version__`
 description = "Asynchronous implementation of the Hell Let Loose RCON protocol"
 readme = "README.md"
 authors = [
@@ -63,7 +63,9 @@ ignore = [
     "ASYNC109",
     "TRY003",
     "PLR2004",
-    "PLR0913"
+    "PLR0913",
+    "PLR0917",
+    "CPY001"
 ]
 
 [tool.coverage.report]

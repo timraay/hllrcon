@@ -17,7 +17,6 @@ from hllrcon.data import (
     HLLTeam,
     HLLVehicle,
     HLLWeapon,
-    Strongpoint,
     TimeOfDay,
     Weather,
 )
@@ -29,12 +28,12 @@ from hllrcon.data._utils import (
     model_serializer,
 )
 from hllrcon.data.factions import AnyFaction, HLLVFaction
+from hllrcon.data.layouts import HLLLayout, Rectangle, Sphere
 from hllrcon.data.loadouts import HLLVLoadoutItem
 from hllrcon.data.maps import CardinalDirection, Orientation
 from hllrcon.data.roles import AnyRole, HLLVRole
-from hllrcon.data.sectors import GridPositionalModel
 from hllrcon.data.weapons import AnyWeapon, HLLVWeapon
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
 
 @pytest.fixture(autouse=True)
@@ -326,15 +325,24 @@ class TestDataLayers:
         assert layer.pretty_name == name
 
     def test_layer_pretty_name_missing_attacking_team(self) -> None:
+        map_ = HLLMap.KHARKOV
+        game_mode = HLLGameMode.OFFENSIVE
+        grid = Grid.large(map_.orientation)
         layer = HLLLayer(
             id="test_layer",
-            map=HLLMap.KHARKOV,
-            game_mode=HLLGameMode.OFFENSIVE,
+            map=map_,
+            game_mode=game_mode,
             time_of_day=TimeOfDay.DAY,
             weather=Weather.OVERCAST,
             attacking_team=None,
-            grid=Grid.large(),
-            sectors=[],
+            layout=HLLLayout(
+                grid=grid,
+                position_cm=(0, 0),
+                size_cm=grid.size_cm,
+                map=map_,
+                game_mode=game_mode,
+                sectors=[],
+            ),
         )
         assert layer.pretty_name == "Kharkov Off. (Overcast)"
 
@@ -356,6 +364,11 @@ class TestDataLayers:
         assert layer3.defending_team is None
         assert layer3.attacking_faction is None
         assert layer3.defending_faction is None
+
+    def test_layer_props(self) -> None:
+        layer = HLLLayer.KURSK_OFFENSIVE_GER_DAY
+        assert layer.grid is layer.layout.grid
+        assert layer.sectors is layer.layout.sectors
 
     def test_layer_parse_id_small(self) -> None:
         layer = HLLLayer.by_id("FOO_S_1942_Rain_P_Skirmish", strict=False)
@@ -412,8 +425,7 @@ class TestDataLayers:
     def test_layer_field_serializers(self) -> None:
         layer = HLLLayer.KURSK_OFFENSIVE_GER_DAY
         exclude = {
-            "sectors",
-            "grid",
+            "layout",
         }
         assert json.loads(layer.model_dump_json(exclude=exclude)) == {
             **layer.model_dump(exclude=exclude),
@@ -436,81 +448,97 @@ class TestDataLayers:
         }
 
 
-class TestSectors:
-    def test_grid_to_world(self) -> None:
+class TestDataLayouts:
+    def test_grid(self) -> None:
         grid = Grid(
-            scale=20000,
-            offset=(1000, 0),
-            size=((-5, -5), (4, 4)),
+            cell_size_cm=(40000, 40000),
+            offset_cm=(1000, 0),
+            size=(5, 3),
         )
 
-        assert grid.grid_to_world_from((1, 2)) == (21000, 40000)
-        assert grid.grid_to_world_to((1, 2)) == (41000, 60000)
+        assert grid.offset == (1000 / 40000, 0)
+        assert grid.size_cm == (5 * 40000, 3 * 40000)
 
-        assert grid.grid_to_world_from((-1, -2)) == (-19000, -40000)
-        assert grid.grid_to_world_to((-1, -2)) == (1000, -20000)
+    def test_grid_to_world(self) -> None:
+        grid = Grid(
+            cell_size_cm=(40000, 40000),
+            offset_cm=(1000, 0),
+            size=(5, 3),
+        )
+
+        assert grid.grid_to_world_space((0, 0)) == (1000, 0)
+        assert grid.grid_to_world_space((1, 2)) == (41000, 80000)
+        assert grid.grid_to_world_space((1, 1.5)) == (41000, 60000)
+        assert grid.grid_to_world_space((-1, -2)) == (-39000, -80000)
 
     def test_world_to_grid(self) -> None:
         grid = Grid(
-            scale=20000,
-            offset=(1000, 0),
-            size=((-5, -5), (4, 4)),
+            cell_size_cm=(40000, 40000),
+            offset_cm=(1000, 0),
+            size=(5, 3),
         )
 
-        assert grid.world_to_grid((0, 0)) == (-1, 0)
-        assert grid.world_to_grid((20000, 50000)) == (0, 2)
-        assert grid.world_to_grid((-20000, -50000)) == (-2, -3)
+        assert grid.world_to_grid_space((1000, 0)) == (0, 0)
+        assert grid.world_to_grid_space((41000, 80000)) == (1, 2)
+        assert grid.world_to_grid_space((41000, 60000)) == (1, 1.5)
+        assert grid.world_to_grid_space((-39000, -80000)) == (-1, -2)
 
-    def test_grid_area(self) -> None:
-        assert HLLLayer.TOBRUK_WARFARE_DAY.sectors[0].area == (
+    def test_layout_area(self) -> None:
+        layout = HLLLayer.TOBRUK_WARFARE_DAY.layout
+        assert layout.sectors[0].position_cm == (-80000, 0)
+        assert layout.sectors[0].bounds_cm == (
             (-100000, -60000),
             (-60000, 60000),
         )
 
-        assert HLLLayer.PURPLEHEARTLANE_SKIRMISH_RAIN.sectors[0].area == (
+        layout = HLLLayer.PURPLEHEARTLANE_SKIRMISH_RAIN.layout
+        assert layout.sectors[0].position_cm == (0, -55705.6)
+        assert layout.sectors[0].bounds_cm == (
             (-55705.6, -69632),
-            (55705.6, -13926.4),
+            (55705.6, -41779.2),
         )
 
-    def test_validate_grid_coords_order(self) -> None:
-        GridPositionalModel(grid_from=(0, 0), grid_to=(1, 1))
-        GridPositionalModel(grid_from=(0, 0), grid_to=(0, 0))
-        GridPositionalModel(grid_from=(-2, 0), grid_to=(-1, 3))
-
-        with pytest.raises(
-            ValidationError,
-            match=r"grid_from must be smaller than grid_to",
-        ):
-            GridPositionalModel(grid_from=(1, 0), grid_to=(0, 1))
-
-        with pytest.raises(
-            ValidationError,
-            match=r"grid_from must be smaller than grid_to",
-        ):
-            GridPositionalModel(grid_from=(0, 1), grid_to=(1, 0))
-
-        with pytest.raises(
-            ValidationError,
-            match=r"grid_from must be smaller than grid_to",
-        ):
-            GridPositionalModel(grid_from=(1, 1), grid_to=(0, 0))
-
-    def test_strongpoint_is_inside(self) -> None:
-        sp = Strongpoint(
-            id="FOO",
-            name="Foo",
-            center=(10, 0, 0),
-            radius=10,
+    def test_sphere_is_inside(self) -> None:
+        shape = Sphere(
+            grid=Grid.large(Orientation.HORIZONTAL),
+            position_cm=(10, 0, 0),
+            radius_cm=10,
         )
 
-        assert sp.is_inside((10, 0, 0))
-        assert sp.is_inside((20, 0, 0))
-        assert sp.is_inside((10, 10, 0))
-        assert not sp.is_inside((-1, 0, 0))
-        assert not sp.is_inside((10, 10, 10))
+        assert shape.position == (10 / 40000, 0)
+        assert shape.radius == 10 / 40000
+
+        assert shape.is_inside((10, 0, 0))
+        assert shape.is_inside((20, 0, 0))
+        assert shape.is_inside((10, 10, 0))
+        assert not shape.is_inside((-1, 0, 0))
+        assert not shape.is_inside((10, 10, 10))
+        assert shape.is_inside((10, 10))
+
+    def test_rectangle_is_inside(self) -> None:
+        shape = Rectangle(
+            grid=Grid.large(Orientation.HORIZONTAL),
+            position_cm=(10, 0),
+            size_cm=(20, 20),
+        )
+
+        assert shape.position == (10 / 40000, 0)
+        assert shape.size == (20 / 40000, 20 / 40000)
+        assert shape.bounds == ((0, -10 / 40000), (20 / 40000, 10 / 40000))
+
+        assert shape.is_inside((10, 0))
+        assert shape.is_inside((20, 0))
+        assert shape.is_inside((10, 10))
+        assert shape.is_inside((10, 10, 9999))
+        assert not shape.is_inside((-1, 0))
 
     def test_capture_zone_is_inside(self) -> None:
-        zone = HLLLayer.STMEREEGLISE_WARFARE_DAY.sectors[2].capture_zones[2]
+        layout = HLLLayer.MORTAIN_WARFARE_DAY.layout
+        objective = layout.sectors[2].objectives[2]
+        zone = objective.soft_capture_zone
+
+        assert objective.id == "U.S. SOUTHERN ROADBLOCK"
+        assert zone.shape.position_cm == (0, 40000)
 
         assert zone.is_inside((0, 40000))
         assert zone.is_inside((-19000, 21000))
@@ -881,6 +909,7 @@ class TestDataRoles:
             HLLVLoadoutItem.M18_CLAYMOREX2,
             HLLVLoadoutItem.MODEL_77E_SHOTGUN,
             HLLVLoadoutItem.WFL_M1A1_THOMPSON,
+            HLLVLoadoutItem.M14_SCOPED,
         }
 
         assert role.get_available_items(0, faction) == l1_items

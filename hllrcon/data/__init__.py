@@ -12,6 +12,16 @@ from .layers import (
     TimeOfDay,
     Weather,
 )
+from .layouts import (
+    AnyLayout,
+    Grid,
+    HardCaptureZone,
+    HLLLayout,
+    HLLVLayout,
+    Objective,
+    Sector,
+    SoftCaptureZone,
+)
 from .loadouts import (
     HLLLoadout,
     HLLLoadoutId,
@@ -20,12 +30,6 @@ from .loadouts import (
 )
 from .maps import AnyMap, CardinalDirection, HLLMap, HLLVMap, Orientation
 from .roles import AnyRole, HLLRole, HLLVRole, RoleType
-from .sectors import (
-    CaptureZone,
-    Grid,
-    Sector,
-    Strongpoint,
-)
 from .teams import AnyTeam, HLLTeam, HLLVTeam
 from .vehicles import (
     AnyVehicle,
@@ -48,19 +52,20 @@ __all__ = (
     "AnyFaction",
     "AnyGameMode",
     "AnyLayer",
+    "AnyLayout",
     "AnyMap",
     "AnyRole",
     "AnyTeam",
     "AnyVehicle",
     "AnyVehicleSeat",
     "AnyWeapon",
-    "CaptureZone",
     "CardinalDirection",
     "GameModeScale",
     "Grid",
     "HLLFaction",
     "HLLGameMode",
     "HLLLayer",
+    "HLLLayout",
     "HLLLoadout",
     "HLLLoadoutId",
     "HLLLoadoutItem",
@@ -70,6 +75,7 @@ __all__ = (
     "HLLVFaction",
     "HLLVGameMode",
     "HLLVLayer",
+    "HLLVLayout",
     "HLLVLoadoutItem",
     "HLLVMap",
     "HLLVRole",
@@ -80,18 +86,15 @@ __all__ = (
     "HLLVehicle",
     "HLLVehicleSeat",
     "HLLWeapon",
+    "HardCaptureZone",
+    "Objective",
     "Orientation",
     "RoleType",
     "Sector",
-    "Strongpoint",
+    "SoftCaptureZone",
     "TimeOfDay",
     "VehicleSeatType",
-    "VehicleSeatType",
     "VehicleType",
-    "VehicleType",
-    "VehicleType",
-    "WeaponType",
-    "WeaponType",
     "WeaponType",
     "Weather",
 )

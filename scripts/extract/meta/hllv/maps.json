@@ -41,5 +41,12 @@
     "pretty_name": "Thanh H\u00f2a Bridge",
     "short_name": "Thanh Hoa"
   },
+  "wdevg": {
+    "meth_name": "KHE_SANH",
+    "year": 1968,
+    "tag": "KHE",
+    "pretty_name": "Khe Sanh",
+    "short_name": "Khe Sanh"
+  },
   "$schema": "../_schemas/maps.schema.json"
 }

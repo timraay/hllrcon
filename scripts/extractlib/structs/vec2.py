@@ -14,5 +14,10 @@ class Vec2(Model):
 
     def __lt__(self, other: Any) -> bool:  # noqa: ANN401
         if isinstance(other, Vec2):
-            return (self.x, self.y) < (other.x, other.y)
+            return self.to_tuple() < other.to_tuple()
+        if isinstance(other, tuple) and len(other) == 2:
+            return self.to_tuple() < other
         return NotImplemented
+
+    def to_tuple(self) -> tuple[float, float]:
+        return (self.x, self.y)

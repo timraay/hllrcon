@@ -23,6 +23,7 @@ HLLV_MAP_DIRS: list[Path] = [
     Path("HLLVietnam/Content/_WFL/Maps/QUA_L_1965"),
     Path("HLLVietnam/Content/_WFL/Maps/THA_L_1965"),
     Path("HLLVietnam/Content/_WFL/Maps/VAN_L_1965"),
+    Path("HLLVietnam/Content/_WFL/Maps/KHE_L_1968"),
 ]
 HLLV_MAP_CONSTRUCTOR_TEMPLATE = """\
     @class_cached_property

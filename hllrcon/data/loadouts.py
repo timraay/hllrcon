@@ -12069,7 +12069,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=2,
             description_tags=[
-                "Secondary",
                 "Pistol",
                 "Semi-Automatic",
             ],
@@ -12154,6 +12153,34 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
 
     @class_cached_property
     @classmethod
+    def F1_SMG(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="F1_SMG",
+            name="F1 SMG",
+            faction=HLLVFaction.US,
+            weapon=HLLVWeapon.F1_SMG,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=3,
+            description_tags=[
+                "Submachine Gun",
+                "Automatic",
+            ],
+            base_ammo=4,
+            max_ammo=8,
+            ammo_weight=1,
+            level_requirements={
+                HLLVRole.MEDIC: 6,
+                HLLVRole.SPOTTER: 6,
+                HLLVRole.MACHINE_GUNNER: 6,
+                HLLVRole.SUPPORT: 6,
+                HLLVRole.GUNNER: 6,
+                HLLVRole.PILOT: 6,
+                HLLVRole.LOGISTICS_OFFICER: 6,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
     def IZH58(cls) -> "HLLVLoadoutItem":
         return cls(
             id="IZH58",
@@ -12163,7 +12190,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=3,
             description_tags=[
-                "Primary",
                 "Shotgun",
                 "Break Action",
             ],
@@ -12197,7 +12223,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=3,
             description_tags=[
-                "Primary",
                 "Submachine Gun",
                 "Automatic",
                 "Semi-Automatic",
@@ -12230,7 +12255,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=4,
             description_tags=[
-                "Primary",
                 "Submachine Gun",
                 "Automatic",
                 "Semi-Automatic",
@@ -12247,6 +12271,36 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
 
     @class_cached_property
     @classmethod
+    def L1A1(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="L1A1",
+            name="L1A1",
+            faction=HLLVFaction.US,
+            weapon=HLLVWeapon.L1A1,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=4,
+            description_tags=[
+                "Rifle",
+                "Semi-Automatic",
+            ],
+            base_ammo=3,
+            max_ammo=6,
+            ammo_weight=2,
+            level_requirements={
+                HLLVRole.RIFLEMAN: 6,
+                HLLVRole.MEDIC: 4,
+                HLLVRole.SPOTTER: 4,
+                HLLVRole.GRENADIER: 6,
+                HLLVRole.SUPPORT: 4,
+                HLLVRole.OBSERVER: 6,
+                HLLVRole.GUNNER: 4,
+                HLLVRole.PILOT: 4,
+                HLLVRole.LOGISTICS_OFFICER: 4,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
     def LPO50(cls) -> "HLLVLoadoutItem":
         return cls(
             id="LPO50",
@@ -12256,7 +12310,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=6,
             description_tags=[
-                "Primary",
                 "Incendiary Weapon",
             ],
             base_ammo=1,
@@ -12276,9 +12329,8 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             faction=HLLVFaction.US,
             weapon=HLLVWeapon.M14,
             type=HLLVLoadoutItemType.PRIMARY,
-            weight=6,
+            weight=5,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Semi-Automatic",
             ],
@@ -12296,6 +12348,25 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
 
     @class_cached_property
     @classmethod
+    def M14_SCOPED(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="M14_Scoped",
+            name="M14 Scoped",
+            faction=HLLVFaction.US,
+            weapon=HLLVWeapon.M14_SCOPED,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=6,
+            description_tags=[],
+            base_ammo=2,
+            max_ammo=4,
+            ammo_weight=2,
+            level_requirements={
+                HLLVRole.SNIPER: 6,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
     def M16A1(cls) -> "HLLVLoadoutItem":
         return cls(
             id="M16A1",
@@ -12305,7 +12376,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Automatic",
                 "Semi-Automatic",
@@ -12337,13 +12407,12 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
     def M16A1_30(cls) -> "HLLVLoadoutItem":
         return cls(
             id="M16A1_30",
-            name="M16A1 - 30 rounds",
+            name="M16A1 - 30 Rounds",
             faction=HLLVFaction.US,
             weapon=HLLVWeapon.M16A1___30_ROUNDS,
             type=HLLVLoadoutItemType.PRIMARY,
             weight=5,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Automatic",
                 "Semi-Automatic",
@@ -12352,21 +12421,21 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             max_ammo=10,
             ammo_weight=2,
             level_requirements={
-                HLLVRole.RIFLEMAN: 4,
-                HLLVRole.MEDIC: 4,
-                HLLVRole.SPOTTER: 4,
-                HLLVRole.SPECIALIST: 4,
-                HLLVRole.GRENADIER: 4,
-                HLLVRole.ENGINEER: 4,
-                HLLVRole.SQUAD_LEADER: 4,
+                HLLVRole.RIFLEMAN: 3,
+                HLLVRole.MEDIC: 3,
+                HLLVRole.SPOTTER: 3,
+                HLLVRole.SPECIALIST: 3,
+                HLLVRole.GRENADIER: 3,
+                HLLVRole.ENGINEER: 3,
+                HLLVRole.SQUAD_LEADER: 3,
                 HLLVRole.CREWMAN: 5,
                 HLLVRole.TANK_COMMANDER: 5,
-                HLLVRole.SUPPORT: 4,
-                HLLVRole.OBSERVER: 4,
-                HLLVRole.GUNNER: 4,
+                HLLVRole.SUPPORT: 3,
+                HLLVRole.OBSERVER: 3,
+                HLLVRole.GUNNER: 3,
                 HLLVRole.PILOT: 5,
                 HLLVRole.LOGISTICS_OFFICER: 5,
-                HLLVRole.COMMANDER: 4,
+                HLLVRole.COMMANDER: 3,
             },
         )
 
@@ -12381,7 +12450,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=5,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Automatic",
                 "Semi-Automatic",
@@ -12614,7 +12682,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=6,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Automatic",
                 "Semi-Automatic",
@@ -12642,7 +12709,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=6,
             description_tags=[
-                "Primary",
                 "Incendiary Weapon",
             ],
             base_ammo=1,
@@ -12701,7 +12767,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Sniper",
                 "Bolt Action",
             ],
@@ -12724,7 +12789,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Machine Gun",
                 "Automatic",
             ],
@@ -12854,7 +12918,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=5,
             description_tags=[
-                "Secondary",
                 "Launcher",
             ],
             base_ammo=2,
@@ -12877,7 +12940,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             weight=5,
             description_tags=[
                 "Grenade Launcher",
-                "Secondary",
             ],
             base_ammo=3,
             max_ammo=5,
@@ -12892,6 +12954,30 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
 
     @class_cached_property
     @classmethod
+    def MAT49(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="MAT49",
+            name="Mat-49",
+            faction=HLLVFaction.NVA,
+            weapon=HLLVWeapon.MAT_49,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=3,
+            description_tags=[],
+            base_ammo=4,
+            max_ammo=8,
+            ammo_weight=1,
+            level_requirements={
+                HLLVRole.GUNNER: 6,
+                HLLVRole.SUPPORT: 6,
+                HLLVRole.SPOTTER: 6,
+                HLLVRole.MACHINE_GUNNER: 6,
+                HLLVRole.MEDIC: 6,
+                HLLVRole.GRENADIER: 6,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
     def MODEL_77E_SHOTGUN(cls) -> "HLLVLoadoutItem":
         return cls(
             id="Model_77E_Shotgun",
@@ -12901,7 +12987,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=3,
             description_tags=[
-                "Primary",
                 "Shotgun",
                 "Pump Action",
             ],
@@ -12938,13 +13023,12 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=6,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Semi-Automatic",
                 "Grenade Launcher",
             ],
-            base_ammo=6,
-            max_ammo=1,
+            base_ammo=4,
+            max_ammo=6,
             ammo_weight=1,
             level_requirements={
                 HLLVRole.SPECIALIST: 10,
@@ -13109,7 +13193,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Machine Gun",
                 "Automatic",
             ],
@@ -13132,7 +13215,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=5,
             description_tags=[
-                "Secondary",
                 "Launcher",
             ],
             base_ammo=2,
@@ -13176,7 +13258,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Semi-Automatic",
             ],
@@ -13189,6 +13270,50 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
                 HLLVRole.ENGINEER: 3,
                 HLLVRole.SPECIALIST: 3,
                 HLLVRole.COMMANDER: 3,
+                HLLVRole.SPOTTER: 3,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
+    def SVD(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="SVD",
+            name="SVD Dragunov",
+            faction=HLLVFaction.NVA,
+            weapon=HLLVWeapon.SVD_DRAGUNOV,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=5,
+            description_tags=[],
+            base_ammo=2,
+            max_ammo=4,
+            ammo_weight=1,
+            level_requirements={
+                HLLVRole.SNIPER: 6,
+            },
+        )
+
+    @class_cached_property
+    @classmethod
+    def STONER63_AR(cls) -> "HLLVLoadoutItem":
+        return cls(
+            id="Stoner63_AR",
+            name="Stoner 63 AR",
+            faction=HLLVFaction.US,
+            weapon=HLLVWeapon.STONER_63_AR,
+            type=HLLVLoadoutItemType.PRIMARY,
+            weight=4,
+            description_tags=[],
+            base_ammo=4,
+            max_ammo=7,
+            ammo_weight=1,
+            level_requirements={
+                HLLVRole.COMMANDER: 6,
+                HLLVRole.SQUAD_LEADER: 6,
+                HLLVRole.ENGINEER: 4,
+                HLLVRole.MACHINE_GUNNER: 4,
+                HLLVRole.OBSERVER: 4,
+                HLLVRole.SPOTTER: 6,
             },
         )
 
@@ -13249,7 +13374,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=3,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Semi-Automatic",
             ],
@@ -13282,7 +13406,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Sniper",
                 "Bolt Action",
             ],
@@ -13305,7 +13428,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.VERSATILE,
             weight=2,
             description_tags=[
-                "Secondary",
                 "Pistol",
                 "Semi-Automatic",
             ],
@@ -13342,7 +13464,6 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
             type=HLLVLoadoutItemType.PRIMARY,
             weight=4,
             description_tags=[
-                "Primary",
                 "Rifle",
                 "Automatic",
                 "Semi-Automatic",
@@ -13537,20 +13658,19 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
     def WFL_M1A1_THOMPSON(cls) -> "HLLVLoadoutItem":
         return cls(
             id="WFL_M1A1_Thompson",
-            name="M1A1 Thompson ",
+            name="M1A1 Thompson",
             faction=HLLVFaction.US,
             weapon=HLLVWeapon.M1A1_THOMPSON,
             type=HLLVLoadoutItemType.VERSATILE,
             weight=3,
             description_tags=[
-                "Primary",
                 "Submachine Gun",
                 "Automatic",
                 "Semi-Automatic",
             ],
-            base_ammo=4,
+            base_ammo=6,
             max_ammo=8,
-            ammo_weight=1,
+            ammo_weight=2,
             level_requirements={
                 HLLVRole.COMMANDER: 3,
                 HLLVRole.TANK_COMMANDER: 3,
@@ -13560,8 +13680,8 @@ class HLLVLoadoutItem(IndexedBaseModel[str]):
                 HLLVRole.SQUAD_LEADER: 3,
                 HLLVRole.MEDIC: 3,
                 HLLVRole.SPECIALIST: 3,
-                HLLVRole.GRENADIER: 3,
                 HLLVRole.ENGINEER: 3,
+                HLLVRole.GRENADIER: 3,
             },
         )
 

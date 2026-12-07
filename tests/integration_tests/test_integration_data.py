@@ -42,8 +42,8 @@ class TestIntegratedServer:
             pytest.skip("Test does not work for Conquest mode")
 
         configured_strongpoints = tuple(
-            [capture_zone.strongpoint.id for capture_zone in sector.capture_zones]
-            for sector in session.find_layer().sectors
+            [objective.id for objective in sector.objectives]
+            for sector in session.find_layer().layout.sectors
         )
         actual_strongpoints = await rcon.get_available_sector_names()
         assert configured_strongpoints == actual_strongpoints
