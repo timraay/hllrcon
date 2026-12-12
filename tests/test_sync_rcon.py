@@ -31,7 +31,7 @@ def rcon(monkeypatch: pytest.MonkeyPatch, connection: mock.Mock) -> HLLSyncRcon:
 
 
 def test_basic_usage(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
-    with rcon.connect():
+    with rcon.connection():
         connection.execute.return_value = "pong"
         result = rcon.execute("ping", 1)
         assert result == "pong"
@@ -50,7 +50,7 @@ def test_hllv_basic_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("hllrcon.rcon.HLLVRconConnection.connect", get_connection)
     rcon = HLLVSyncRcon(host="localhost", port=1234, password="password")
 
-    with rcon.connect():
+    with rcon.connection():
         connection.execute.return_value = "pong"
         result = rcon.execute("ping", 1)
         assert result == "pong"
@@ -85,7 +85,7 @@ def test_properties(rcon: HLLSyncRcon) -> None:
 def test_is_connected(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
     assert rcon.is_connected() is False, "Should be disconnected initially"
 
-    rcon.wait_until_connected()
+    rcon.connect()
     assert rcon.is_connected() is True, "Should be connected after getting connection"
 
     connection.is_connected.return_value = False
@@ -95,7 +95,7 @@ def test_is_connected(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
 def test_enter_exit(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
     assert rcon._loop is None, "Initial connection should be None"
 
-    with rcon.connect():
+    with rcon.connection():
         assert rcon._loop is not None, "Loop should be created"
         assert rcon._loop.is_running(), "Loop should be running"
 
@@ -104,7 +104,7 @@ def test_enter_exit(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
 
     connection.disconnect.reset_mock()
 
-    with contextlib.suppress(RuntimeError), rcon.connect():
+    with contextlib.suppress(RuntimeError), rcon.connection():
         assert rcon._loop is not None, "Loop should be created again"
         assert rcon._loop.is_running(), "Loop should be running again"
 
@@ -116,7 +116,7 @@ def test_enter_exit(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
 
 
 def test_disconnect(rcon: HLLSyncRcon) -> None:
-    rcon.wait_until_connected()
+    rcon.connect()
     assert rcon.is_connected()
 
     rcon.disconnect()
@@ -133,7 +133,7 @@ def test_thread_start_failure(
     loop_type = type(asyncio.new_event_loop())
     monkeypatch.setattr(loop_type, "run_forever", lambda _: None)
     with pytest.raises(RuntimeError, match="Thread never signalled back"):
-        rcon.wait_until_connected()
+        rcon.connect()
     assert rcon._loop is None, "Loop should be None after failure"
 
     def set_loop_none(_: None) -> None:
@@ -141,12 +141,12 @@ def test_thread_start_failure(
 
     monkeypatch.setattr(loop_type, "run_forever", set_loop_none)
     with pytest.raises(RuntimeError, match="Thread never signalled back"):
-        rcon.wait_until_connected()
+        rcon.connect()
     assert rcon._loop is None, "Loop should be None after failure"
 
 
 def test_execute_concurrently(rcon: HLLSyncRcon, connection: mock.Mock) -> None:
-    with rcon.connect():
+    with rcon.connection():
         connection.execute.side_effect = lambda x, *_: {"ping": "pong", "foo": "bar"}[x]
         results = concurrent.futures.wait(
             (

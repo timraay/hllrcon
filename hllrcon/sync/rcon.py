@@ -129,19 +129,32 @@ class _SyncRcon(_SyncRconCommands, ABC, Generic[RconT]):
         )
 
     @contextmanager
-    def connect(self) -> Generator[None]:
-        """Establish a connection to the RCON server."""
-        self.wait_until_connected()
+    def connection(self) -> Generator[None]:
+        """Establish a connection to the RCON server and disconnect when done.
+
+        This method is equivalent to the following code.
+
+        .. code-block:: python
+
+            self.connect()
+            try:
+                yield
+            finally:
+                self.disconnect()
+        """
+        self.connect()
         try:
             yield
         finally:
             self.disconnect()
 
-    def wait_until_connected(self) -> None:
-        """Wait until the client is connected to the RCON server.
+    def connect(self) -> None:
+        """Connect to the RCON server.
 
-        This might be useful to verify that a connection can be established before
-        continuing with other operations.
+        This method can be used to explicitly establish a connection and might be useful
+        to verify that a connection can be established before continuing with other
+        operations. However, it is not strictly necessary as the client will also
+        connect on demand.
         """
         if self._loop is None or not self._loop.is_running():
             event = threading.Event()
@@ -206,7 +219,7 @@ class _SyncRcon(_SyncRconCommands, ABC, Generic[RconT]):
             A Future representing the response from the server.
 
         """
-        self.wait_until_connected()
+        self.connect()
 
         if self._loop is None:  # pragma: no cover
             msg = "Could not run event loop"
