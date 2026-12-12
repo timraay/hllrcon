@@ -1841,6 +1841,10 @@ LAYOUT_HILL400_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
 )
+LAYOUT_HILL400_CONQUEST = HLLLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_HILL400_WARFARE,
+    game_mode=HLLGameMode.CONQUEST,
+)
 _grid = Grid.small(HLLMap.HILL_400.orientation)
 LAYOUT_HILL400_SKIRMISH = HLLLayout.create_skirmish_layout(
     map_=HLLMap.HILL_400,
@@ -2363,6 +2367,10 @@ LAYOUT_KHARKOV_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
 )
+LAYOUT_KHARKOV_CONQUEST = HLLLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_KHARKOV_WARFARE,
+    game_mode=HLLGameMode.CONQUEST,
+)
 
 _grid = Grid.large(HLLMap.KURSK.orientation, cell_size_cm=(39680, 39680))
 LAYOUT_KURSK_WARFARE = HLLLayout.create_warfare_layout(
@@ -2526,6 +2534,187 @@ LAYOUT_KURSK_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     LAYOUT_KURSK_WARFARE,
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
+)
+
+_grid = Grid.large(HLLMap.LAKE_BALATON.orientation)
+LAYOUT_LAKEBALATON_WARFARE = HLLLayout.create_warfare_layout(
+    map_=HLLMap.LAKE_BALATON,
+    game_mode=HLLGameMode.WARFARE,
+    grid=_grid,
+    sector_matrix=(
+        (
+            [
+                _obj_data(
+                    "COMMAND POST",
+                    "Command Post",
+                    grid=_grid,
+                    position_cm=(-40500.0, -69500.0, -20500.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "BALATONAKARATTYA",
+                    "Balatonakarattya",
+                    grid=_grid,
+                    position_cm=(1000.0, -70000.0, -14000.0),
+                    radius_cm=8000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "STAGING GROUND",
+                    "Staging Ground",
+                    grid=_grid,
+                    position_cm=(42500.0, -70500.0, -14000.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "LAKESIDE HOMESTEAD",
+                    "Lakeside Homestead",
+                    grid=_grid,
+                    position_cm=(-32520.0, -41000.0, -20500.0),
+                    radius_cm=8000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "EMBEDDED TANKS",
+                    "Embedded Tanks",
+                    grid=_grid,
+                    position_cm=(500.0, -41000.0, -14000.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "SARVIZ CANAL CROSSING",
+                    "Sarviz Canal Crossing",
+                    grid=_grid,
+                    position_cm=(43500.0, -41500.0, -14000.0),
+                    radius_cm=8000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "LAKE BALATON",
+                    "Lake Balaton",
+                    grid=_grid,
+                    position_cm=(-32250.0, -2000.0, -20500.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "THE INGRESS",
+                    "The Ingress",
+                    grid=_grid,
+                    position_cm=(0.0, -2000.0, -16000.0),
+                    radius_cm=8000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ANTI TANK ZONE",
+                    "Anti-Tank Zone",
+                    grid=_grid,
+                    position_cm=(42000.0, -2000.0, -15500.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "GUMIRADLI STRAND",
+                    "Gumiradli Strand",
+                    grid=_grid,
+                    position_cm=(-27450.0, 34000.0, -20000.0),
+                    radius_cm=5000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "FORTIFIED TREE LINE",
+                    "Fortified Tree Line",
+                    grid=_grid,
+                    position_cm=(2000.0, 35000.0, -16500.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "ARANY TANYA",
+                    "Arany Tanya",
+                    grid=_grid,
+                    position_cm=(40000.0, 37000.0, -16500.0),
+                    radius_cm=6000.0,
+                ),
+            ],
+        ),
+        (
+            [
+                _obj_data(
+                    "BALATON DOCKS",
+                    "Balaton Docks",
+                    grid=_grid,
+                    position_cm=(-37650.0, 68500.0, -20500.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "BALATONALIGA",
+                    "Balatonaliga",
+                    grid=_grid,
+                    position_cm=(-1500.0, 71000.0, -16500.0),
+                    radius_cm=7000.0,
+                ),
+            ],
+            [
+                _obj_data(
+                    "3RD UKRAINIAN FRONT HEADQUARTERS",
+                    "3rd Ukrainian Front Headquarters",
+                    grid=_grid,
+                    position_cm=(42000.0, 69500.0, -16000.0),
+                    radius_cm=8000.0,
+                ),
+            ],
+        ),
+    ),
+)
+LAYOUT_LAKEBALATON_OFFENSIVE_ALLIES = HLLLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_LAKEBALATON_WARFARE,
+    game_mode=HLLGameMode.OFFENSIVE,
+    attacking_team=HLLTeam.ALLIES,
+)
+LAYOUT_LAKEBALATON_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
+    LAYOUT_LAKEBALATON_WARFARE,
+    game_mode=HLLGameMode.OFFENSIVE,
+    attacking_team=HLLTeam.AXIS,
+)
+LAYOUT_LAKEBALATON_CONQUEST = HLLLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_LAKEBALATON_WARFARE,
+    game_mode=HLLGameMode.CONQUEST,
+)
+_grid = Grid.small(HLLMap.LAKE_BALATON.orientation)
+LAYOUT_LAKEBALATON_SKIRMISH = HLLLayout.create_skirmish_layout(
+    map_=HLLMap.LAKE_BALATON,
+    game_mode=HLLGameMode.SKIRMISH,
+    grid=_grid,
+    obj_data=_obj_data(
+        "THE INGRESS",
+        "The Ingress",
+        grid=_grid,
+        position_cm=(-350.0, -500.0, 600.0),
+        radius_cm=5000.0,
+    ),
 )
 
 _grid = Grid.large(HLLMap.MORTAIN.orientation)
@@ -4110,6 +4299,10 @@ LAYOUT_TOBRUK_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
 )
+LAYOUT_TOBRUK_CONQUEST = HLLLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_TOBRUK_WARFARE,
+    game_mode=HLLGameMode.CONQUEST,
+)
 _grid = Grid.small(HLLMap.TOBRUK.orientation)
 LAYOUT_TOBRUK_SKIRMISH = HLLLayout.create_skirmish_layout(
     map_=HLLMap.TOBRUK,
@@ -4286,6 +4479,10 @@ LAYOUT_UTAHBEACH_OFFENSIVE_AXIS = HLLLayout.convert_warfare_layout_to_offensive(
     LAYOUT_UTAHBEACH_WARFARE,
     game_mode=HLLGameMode.OFFENSIVE,
     attacking_team=HLLTeam.AXIS,
+)
+LAYOUT_UTAHBEACH_CONQUEST = HLLLayout.convert_warfare_layout_to_conquest(
+    LAYOUT_UTAHBEACH_WARFARE,
+    game_mode=HLLGameMode.CONQUEST,
 )
 
 

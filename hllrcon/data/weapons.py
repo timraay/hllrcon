@@ -328,7 +328,10 @@ class HLLWeapon(_Weapon[HLLFaction, "HLLVehicle"]):
                 HLLFaction.GER,
                 HLLFaction.US,
                 HLLFaction.SOV,
+                HLLFaction.CW,
+                HLLFaction.DAK,
                 HLLFaction.B8A,
+                HLLFaction.CAN,
             },
             type=WeaponType.WRENCH,
             magnification=None,
@@ -491,7 +494,6 @@ class HLLWeapon(_Weapon[HLLFaction, "HLLVehicle"]):
             name="Hammer",
             vehicle_id=None,
             factions={
-                HLLFaction.GER,
                 HLLFaction.CW,
                 HLLFaction.B8A,
                 HLLFaction.CAN,

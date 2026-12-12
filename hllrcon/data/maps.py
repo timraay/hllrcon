@@ -252,6 +252,21 @@ class HLLMap(_Map[HLLFaction]):
 
     @class_cached_property
     @classmethod
+    def LAKE_BALATON(cls) -> "HLLMap":
+        return cls(
+            id="lakebalaton",
+            name="LAKE BALATON",
+            tag="BLT",
+            year=1945,
+            pretty_name="Lake Balaton",
+            short_name="Balaton",
+            allies=HLLFaction.SOV,
+            axis=HLLFaction.GER,
+            allies_direction=CardinalDirection.BOTTOM_TO_TOP,
+        )
+
+    @class_cached_property
+    @classmethod
     def MORTAIN(cls) -> "HLLMap":
         return cls(
             id="mortain",
