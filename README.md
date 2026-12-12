@@ -63,7 +63,7 @@ async def main():
 
     # Send commands. The client will (re)connect for you.
     await rcon.broadcast("Hello, HLL!")
-    await rcon.change_map(Layer.STALINGRAD_WARFARE_DAY)
+    await rcon.change_map(HLLLayer.STALINGRAD_WARFARE_DAY)
     players = await rcon.get_players()
 
     # Close the connection
@@ -99,7 +99,7 @@ async def main():
 
     # Connect and change the map
     async with rcon.connection():
-        await rcon.change_map(HLLVLayer.THANHHOABRIDGE_WARFARE_DAY)
+        await rcon.change_map(HLLVLayer.WDEVA_WARFARE_DAY)
 
 if __name__ == "__main__":
     asyncio.run(main())
@@ -109,7 +109,7 @@ if __name__ == "__main__":
 For integration of synchronous applications, the `HLLSyncRcon` and `HLLVSyncRcon` classes are provided.
 
 ```py
-from hllrcon.sync import SyncRcon
+from hllrcon.sync import HLLSyncRcon
 
 rcon = HLLSyncRcon(
     host="127.0.0.1",
@@ -118,14 +118,14 @@ rcon = HLLSyncRcon(
 )
 
 # Connect and send a broadcast message
-with rcon.connection():
+with rcon.connect():
     rcon.broadcast("Hello, HLL!")
 ```
 
 The library contains a swathe of details about in-game maps, factions, weapons, vehicles, and more. Below is just an example of what it might be used for.
 
 ```py
-from hllron import HLLWeapon
+from hllrcon import HLLWeapon
 
 # Find a weapon by its ID
 weapon_id = "COAXIAL M1919 [Stuart M5A1]"
@@ -139,12 +139,12 @@ if weapon.vehicle:
             break
 ```
 ```py
-from hllrcon import HLLRcon, HLLTeam
+from hllrcon import HLLLayer, HLLRcon, HLLTeam
 
-# Get the AA Network capture zone (SMDM, 3rd sector, 2nd capture zone)
-sector = Layer.STMARIEDUMONT_WARFARE_DAY.sectors[2]
-capture_zone = sector.capture_zones[1]
-assert capture_zone.strongpoint.name == "AA Network"
+# Get the AA Network capture zone (SMDM, 3rd sector, 2nd objective)
+sector = HLLLayer.STMARIEDUMONT_WARFARE_DAY.sectors[2]
+objective = sector.objectives[1]
+assert objective.name == "AA Network"
 
 # Get the current online players
 rcon = HLLRcon(...)
@@ -161,11 +161,11 @@ for player in players.players:
         continue
 
     # Grant 3 strength if inside the strongpoint
-    if capture_zone.strongpoint.is_inside(player.world_position):
+    if objective.hard_capture_zone.is_inside(player.world_position):
         strength[player.faction.team] += 3
 
     # Only grant 1 strength if inside the capture zone
-    elif capture_zone.is_inside(player.world_position):
+    elif objective.soft_capture_zone.is_inside(player.world_position):
         strength[player.faction.team] += 1
 
 # Print out the results

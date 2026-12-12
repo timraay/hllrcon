@@ -491,7 +491,7 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
             items=[
                 HLLLoadoutItem(
                     weapon=HLLWeapon.FG42,
-                    ammo=5,
+                    ammo=6,
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.M43_STIELHANDGRANATE,
@@ -610,7 +610,7 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=20,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.HAMMER,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -1334,11 +1334,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FELDSPATEN,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -1378,11 +1378,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FELDSPATEN,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -1414,11 +1414,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FELDSPATEN,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -1454,11 +1454,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FELDSPATEN,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -1494,11 +1494,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FELDSPATEN,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -2342,6 +2342,54 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
 
     @class_cached_property
     @classmethod
+    def US_SPOTTER_SHARPSHOOTER(cls) -> "HLLLoadout":
+        return cls(
+            name="Sharpshooter",
+            faction=HLLFaction.US,
+            role=HLLRole.SPOTTER,
+            requires_level=1,
+            items=[
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.M1903A3_SPRINGFIELD,
+                    ammo=13,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.MK2_GRENADE,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.M18_SMOKE_GRENADE,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.WATCH,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.WESTINGHOUSE_M3_6_30,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.FLARE_GUN,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.BANDAGE,
+                    ammo=2,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.M3_KNIFE,
+                    ammo=1,
+                ),
+            ],
+        )
+
+    @class_cached_property
+    @classmethod
     def US_SPOTTER_SCOUT(cls) -> "HLLLoadout":
         return cls(
             name="Scout",
@@ -3054,11 +3102,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.M3_KNIFE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.M3_KNIFE,
                     ammo=1,
                 ),
             ],
@@ -3098,11 +3146,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.M3_KNIFE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.M3_KNIFE,
                     ammo=1,
                 ),
             ],
@@ -3134,11 +3182,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.M3_KNIFE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.M3_KNIFE,
                     ammo=1,
                 ),
             ],
@@ -3174,11 +3222,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.M3_KNIFE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.M3_KNIFE,
                     ammo=1,
                 ),
             ],
@@ -3214,11 +3262,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.M3_KNIFE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.M3_KNIFE,
                     ammo=1,
                 ),
             ],
@@ -4419,7 +4467,7 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
             items=[
                 HLLLoadoutItem(
                     weapon=HLLWeapon.MOSIN_NAGANT_91_30,
-                    ammo=6,
+                    ammo=8,
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.BANDAGE,
@@ -4666,11 +4714,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.MPL_50_SPADE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.MPL_50_SPADE,
                     ammo=1,
                 ),
             ],
@@ -4710,11 +4758,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.MPL_50_SPADE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.MPL_50_SPADE,
                     ammo=1,
                 ),
             ],
@@ -4746,11 +4794,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.MPL_50_SPADE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.MPL_50_SPADE,
                     ammo=1,
                 ),
             ],
@@ -4786,11 +4834,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.MPL_50_SPADE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.MPL_50_SPADE,
                     ammo=1,
                 ),
             ],
@@ -4826,11 +4874,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.MPL_50_SPADE,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.MPL_50_SPADE,
                     ammo=1,
                 ),
             ],
@@ -4851,6 +4899,46 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.NAGANT_M1895,
+                    ammo=4,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.RDG_2_SMOKE,
+                    ammo=2,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.BANDAGE,
+                    ammo=2,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.WATCH,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.RKKA_8_40,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.MPL_50_SPADE,
+                    ammo=1,
+                ),
+            ],
+        )
+
+    @class_cached_property
+    @classmethod
+    def SOV_COMMANDER_VETERAN(cls) -> "HLLLoadout":
+        return cls(
+            name="Veteran",
+            faction=HLLFaction.SOV,
+            role=HLLRole.COMMANDER,
+            requires_level=3,
+            items=[
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.SVT40,
+                    ammo=12,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.TOKAREV_TT33,
                     ammo=4,
                 ),
                 HLLLoadoutItem(
@@ -6390,6 +6478,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -6430,6 +6522,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -6459,6 +6555,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
@@ -6498,6 +6598,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -6531,6 +6635,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
@@ -7326,7 +7434,7 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=20,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.HAMMER,
+                    weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
             ],
@@ -8050,6 +8158,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
@@ -8090,6 +8202,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
@@ -8119,6 +8235,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
@@ -8158,6 +8278,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FELDSPATEN,
                     ammo=1,
                 ),
@@ -8191,6 +8315,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
@@ -9798,11 +9926,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
             ],
@@ -9842,11 +9970,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
             ],
@@ -9878,11 +10006,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
             ],
@@ -9918,11 +10046,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
             ],
@@ -9958,11 +10086,11 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
-                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
             ],
@@ -11498,6 +11626,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -11538,6 +11670,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -11567,6 +11703,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(
@@ -11606,6 +11746,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                     ammo=1,
                 ),
                 HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
                     weapon=HLLWeapon.FAIRBAIRN_SYKES,
                     ammo=1,
                 ),
@@ -11639,6 +11783,10 @@ class HLLLoadout(IndexedBaseModel[HLLLoadoutId]):
                 ),
                 HLLLoadoutItem(
                     weapon=HLLWeapon.HAMMER,
+                    ammo=1,
+                ),
+                HLLLoadoutItem(
+                    weapon=HLLWeapon.EXTERIOR_CUSTOMIZATION,
                     ammo=1,
                 ),
                 HLLLoadoutItem(

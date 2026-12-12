@@ -935,6 +935,18 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
 
     @class_cached_property
     @classmethod
+    def HILL400_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="HIL_L_1944_Conquest_Day",
+            map=HLLMap.HILL_400,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_HILL400_CONQUEST,
+        )
+
+    @class_cached_property
+    @classmethod
     def JUNOBEACH_WARFARE_DAY(cls) -> "HLLLayer":
         return cls(
             id="junobeach_warfare_day",
@@ -1147,6 +1159,18 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
 
     @class_cached_property
     @classmethod
+    def KHARKOV_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="kharkov_conquest_day",
+            map=HLLMap.KHARKOV,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_KHARKOV_CONQUEST,
+        )
+
+    @class_cached_property
+    @classmethod
     def KURSK_WARFARE_DAY(cls) -> "HLLLayer":
         return cls(
             id="kursk_warfare",
@@ -1193,6 +1217,168 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
             weather=Weather.CLEAR,
             layout=layouts.LAYOUT_KURSK_OFFENSIVE_AXIS,
             attacking_team=HLLTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_WARFARE_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_warfare_day",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_WARFARE,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_WARFARE_DAWN(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_warfare_dawn",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.WARFARE,
+            time_of_day=TimeOfDay.DAWN,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_WARFARE,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_WARFARE_DUSK(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_warfare_dusk",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.WARFARE,
+            time_of_day=TimeOfDay.DUSK,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_WARFARE,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_GER_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensiveger_day",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_AXIS,
+            attacking_team=HLLTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_GER_DAWN(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensiveger_dawn",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAWN,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_AXIS,
+            attacking_team=HLLTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_GER_DUSK(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensiveger_dusk",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DUSK,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_AXIS,
+            attacking_team=HLLTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_SOV_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensivecan_day",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_ALLIES,
+            attacking_team=HLLTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_SOV_DAWN(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensivecan_dawn",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DAWN,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_ALLIES,
+            attacking_team=HLLTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_OFFENSIVE_SOV_DUSK(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_offensivecan_dusk",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.OFFENSIVE,
+            time_of_day=TimeOfDay.DUSK,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_OFFENSIVE_ALLIES,
+            attacking_team=HLLTeam.ALLIES,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_SKIRMISH_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_skirmish_day",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.SKIRMISH,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_SKIRMISH,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_SKIRMISH_DAWN(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_skirmish_dawn",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.SKIRMISH,
+            time_of_day=TimeOfDay.DAWN,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_SKIRMISH,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_SKIRMISH_DUSK(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_skirmish_dusk",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.SKIRMISH,
+            time_of_day=TimeOfDay.DUSK,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_SKIRMISH,
+        )
+
+    @class_cached_property
+    @classmethod
+    def LAKEBALATON_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="lakebalaton_conquest_day",
+            map=HLLMap.LAKE_BALATON,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_LAKEBALATON_CONQUEST,
         )
 
     @class_cached_property
@@ -1719,6 +1905,18 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
 
     @class_cached_property
     @classmethod
+    def SMOLENSK_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="smolensk_conquest_day",
+            map=HLLMap.SMOLENSK,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_SMOLENSK_CONQUEST,
+        )
+
+    @class_cached_property
+    @classmethod
     def STALINGRAD_WARFARE_DAY(cls) -> "HLLLayer":
         return cls(
             id="STA_L_1942_Warfare",
@@ -2139,6 +2337,18 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
 
     @class_cached_property
     @classmethod
+    def TOBRUK_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="tobruk_conquest_day",
+            map=HLLMap.TOBRUK,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_TOBRUK_CONQUEST,
+        )
+
+    @class_cached_property
+    @classmethod
     def UTAHBEACH_WARFARE_DAY(cls) -> "HLLLayer":
         return cls(
             id="utahbeach_warfare",
@@ -2185,6 +2395,18 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
             weather=Weather.CLEAR,
             layout=layouts.LAYOUT_UTAHBEACH_OFFENSIVE_AXIS,
             attacking_team=HLLTeam.AXIS,
+        )
+
+    @class_cached_property
+    @classmethod
+    def UTAHBEACH_CONQUEST_DAY(cls) -> "HLLLayer":
+        return cls(
+            id="UTA_L_1944_Conquest_Day",
+            map=HLLMap.UTAH_BEACH,
+            game_mode=HLLGameMode.CONQUEST,
+            time_of_day=TimeOfDay.DAY,
+            weather=Weather.CLEAR,
+            layout=layouts.LAYOUT_UTAHBEACH_CONQUEST,
         )
 
 
