@@ -118,7 +118,7 @@ rcon = HLLSyncRcon(
 )
 
 # Connect and send a broadcast message
-with rcon.connect():
+with rcon.connection():
     rcon.broadcast("Hello, HLL!")
 ```
 
