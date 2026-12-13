@@ -1298,7 +1298,7 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
     @classmethod
     def LAKEBALATON_OFFENSIVE_SOV_DAY(cls) -> "HLLLayer":
         return cls(
-            id="lakebalaton_offensivecan_day",
+            id="lakebalaton_offensiverus_day",
             map=HLLMap.LAKE_BALATON,
             game_mode=HLLGameMode.OFFENSIVE,
             time_of_day=TimeOfDay.DAY,
@@ -1311,7 +1311,7 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
     @classmethod
     def LAKEBALATON_OFFENSIVE_SOV_DAWN(cls) -> "HLLLayer":
         return cls(
-            id="lakebalaton_offensivecan_dawn",
+            id="lakebalaton_offensiverus_dawn",
             map=HLLMap.LAKE_BALATON,
             game_mode=HLLGameMode.OFFENSIVE,
             time_of_day=TimeOfDay.DAWN,
@@ -1324,7 +1324,7 @@ class HLLLayer(_Layer[HLLTeam, HLLFaction, HLLMap, HLLGameMode, HLLLayout]):
     @classmethod
     def LAKEBALATON_OFFENSIVE_SOV_DUSK(cls) -> "HLLLayer":
         return cls(
-            id="lakebalaton_offensivecan_dusk",
+            id="lakebalaton_offensiverus_dusk",
             map=HLLMap.LAKE_BALATON,
             game_mode=HLLGameMode.OFFENSIVE,
             time_of_day=TimeOfDay.DUSK,
